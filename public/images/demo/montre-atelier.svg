@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#f4f2ee"/>
+  <rect x="28" y="28" width="544" height="544" rx="16" stroke="#e5e0d8" stroke-width="1.5"/>
+  <text x="300" y="84" text-anchor="middle" fill="#c59a3f" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4">DOLLARS BIJOUX • VISUEL DÉMO</text>
+  
+      <rect x="278" y="150" width="44" height="60" rx="6" fill="#1a1a1a" fill-opacity="0.8"/>
+      <rect x="278" y="340" width="44" height="60" rx="6" fill="#1a1a1a" fill-opacity="0.8"/>
+      <circle cx="300" cy="275" r="66" fill="#f4f2ee" stroke="#c59a3f" stroke-width="8"/>
+      <line x1="300" y1="275" x2="300" y2="235" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="300" y1="275" x2="332" y2="275" stroke="#c59a3f" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="300" cy="275" r="5" fill="#1a1a1a"/>
+  <line x1="240" y1="454" x2="360" y2="454" stroke="#e5e0d8" stroke-width="1.5"/>
+  <text x="300" y="492" text-anchor="middle" fill="#1a1a1a" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700">Montre Atelier Chrono</text>
+  <text x="300" y="522" text-anchor="middle" fill="#71717a" font-family="Arial, sans-serif" font-size="14" letter-spacing="1.2">ACIER BROSSÉ • VERRE MINÉRAL</text>
+</svg>

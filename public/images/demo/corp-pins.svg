@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#f4f2ee"/>
+  <rect x="28" y="28" width="544" height="544" rx="16" stroke="#e5e0d8" stroke-width="1.5"/>
+  <text x="300" y="84" text-anchor="middle" fill="#c59a3f" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4">DOLLARS BIJOUX • VISUEL DÉMO</text>
+  
+      <polygon points="300,185 375,245 346,340 254,340 225,245" fill="#1a1a1a" stroke="#c59a3f" stroke-width="6"/>
+      <polygon points="300,214 344,250 328,308 272,308 256,250" stroke="#c59a3f" stroke-width="2" fill="none"/>
+      <circle cx="300" cy="268" r="14" fill="#c59a3f"/>
+  <line x1="240" y1="454" x2="360" y2="454" stroke="#e5e0d8" stroke-width="1.5"/>
+  <text x="300" y="492" text-anchor="middle" fill="#1a1a1a" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700">Pin's & Insignes</text>
+  <text x="300" y="522" text-anchor="middle" fill="#71717a" font-family="Arial, sans-serif" font-size="14" letter-spacing="1.2">DB INDUSTRIE • B2B</text>
+</svg>

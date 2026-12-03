@@ -1,0 +1,395 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+  COMMERCIAL
+  ATELIER
+  LOGISTIQUE
+}
+
+enum OrderSource {
+  SITE_WEB
+  WHATSAPP
+  INSTAGRAM
+  BOUTIQUE
+  TELEPHONE
+}
+
+enum OrderStatus {
+  NOUVEAU
+  CONFIRME
+  EN_PREPARATION
+  EN_LIVRAISON
+  LIVRE
+  RETOURNE
+  ANNULE
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+  MOBILE_MONEY
+  ESPECES_BOUTIQUE
+  VIREMENT
+}
+
+enum PaymentStatus {
+  A_ENCAISSER
+  ACOMPTE_RECU
+  ENCAISSE_LIVREUR
+  VERSE_CAISSE
+  REMBOURSE
+}
+
+enum CorporateRequestType {
+  ECHANTILLON
+  DEVIS
+  DEVIS_ET_ECHANTILLON
+}
+
+enum SampleType {
+  GENERIQUE
+  PROTOTYPE_LOGO
+  RDV_SIEGE
+}
+
+enum QuoteStatus {
+  NOUVEAU
+  EN_ETUDE
+  ECHANTILLON_EN_COURS
+  ECHANTILLON_LIVRE
+  DEVIS_ENVOYE
+  VALIDE
+  REFUSE
+}
+
+enum ProfessionOrderMode {
+  INDIVIDUEL
+  PROMOTION
+}
+
+enum ProfessionOrderStatus {
+  NOUVEAU
+  MAQUETTE_ENVOYEE
+  BON_A_GRAVER_VALIDE
+  EN_GRAVURE
+  EN_LIVRAISON
+  LIVRE
+  ANNULE
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         UserRole   @default(ADMIN)
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  actorName   String
+  action      String
+  targetType  String
+  targetRef   String?
+  details     String?
+  createdAt   DateTime   @default(now())
+
+  @@index([createdAt])
+}
+
+model StoreSetting {
+  id                       String   @id @default("default")
+  brandName                String   @default("Dollars Bijoux - DB Industrie")
+  logoUrl                  String   @default("/images/logo.png")
+  whatsappNumber           String   @default("237600000000")
+  contactEmail             String   @default("contact@dollarsbijoux.com")
+  contactPhone             String   @default("+237 6 00 00 00 00")
+  atelierCity              String   @default("Douala, Cameroun")
+  deliveryNote             String   @default("Expédition rapide et paiement à la livraison dans la sous-région.")
+  rccmNumber               String?
+  niuNumber                String?
+  freeShippingThresholdXaf Int      @default(40000)
+  defaultDeliveryFeeXaf    Int      @default(2500)
+  velvetBoxFeeXaf          Int      @default(3000)
+  giftBoxFeeXaf            Int      @default(4500)
+  gscVerification          String?
+  gaMeasurementId          String?
+  metaPixelId              String?
+  updatedAt                DateTime @updatedAt
+}
+
+model DeliveryZone {
+  id             String   @id @default(cuid())
+  city           String   @unique
+  feeXaf         Int
+  estimatedDelay String   @default("24h - 48h")
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Category {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  description    String?
+  imageUrl       String
+  sortOrder      Int       @default(0)
+  seoTitle       String?
+  seoDescription String?
+  products       Product[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Profession {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  badgeLabel     String
+  description    String
+  imageUrl       String
+  sortOrder      Int       @default(0)
+  seoTitle       String?
+  seoDescription String?
+  products       Product[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Product {
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  sku             String         @unique
+  badge           String?
+  material        String         @default("Acier 316L")
+  shortDesc       String
+  description     String         @db.Text
+  priceXaf        Int
+  stockQty        Int            @default(10)
+  stockLabel      String         @default("En stock")
+  isNew           Boolean        @default(false)
+  isFeatured      Boolean        @default(false)
+  isCustomizable  Boolean        @default(true)
+  isPublished     Boolean        @default(true)
+  metalColors     String[]       @default(["Or Jaune 18K", "Argent / Acier Poli", "Or Rose", "Bicolore Or & Argent (+2000)", "Noir Brossé"])
+  availableSizes  String[]       @default(["Standard / Ajustable", "Taille 54", "Taille 56", "Taille 58", "Taille 60", "Taille 62", "Taille 64", "Sur mesure"])
+  materialOptions String[]       @default(["Acier 316L Inaltérable", "Acier 316L Placage Or 18K (+3500)", "Argent Massif 925 (+25000)", "Or 18K (Sur commande)"])
+  seoTitle        String?
+  seoDescription  String?
+  categoryId      String
+  category        Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  professionId    String?
+  profession      Profession?    @relation(fields: [professionId], references: [id], onDelete: SetNull)
+  images          ProductImage[]
+  reviews         Review[]
+  orderItems      OrderItem[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([isPublished, isNew])
+  @@index([categoryId])
+  @@index([professionId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String
+  sortOrder Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  authorName String
+  authorCity String?
+  rating     Int
+  comment    String   @db.Text
+  isVerified Boolean  @default(false)
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([productId, isApproved, createdAt])
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  reference       String        @unique
+  source          OrderSource   @default(SITE_WEB)
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  deliveryCity    String
+  deliveryAddress String
+  paymentMethod   PaymentMethod @default(CASH_ON_DELIVERY)
+  paymentStatus   PaymentStatus @default(A_ENCAISSER)
+  collectedMethod String?
+  amountPaidXaf   Int           @default(0)
+  discountXaf     Int           @default(0)
+  subtotalXaf     Int           @default(0)
+  deliveryFeeXaf  Int           @default(0)
+  totalXaf        Int
+  courierName     String?
+  courierPhone    String?
+  returnReason    String?
+  status          OrderStatus   @default(NOUVEAU)
+  notes           String?       @db.Text
+  items           OrderItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, paymentStatus, createdAt])
+  @@index([customerPhone])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productName    String
+  unitPriceXaf   Int
+  extraFeeXaf    Int     @default(0)
+  quantity       Int
+  metalColor     String?
+  sizeSpec       String?
+  materialChoice String?
+  engravingText  String?
+  engravingFont  String?
+  symbolChoice   String?
+  boxOption      String?
+  customNotes    String?
+
+  @@index([orderId])
+}
+
+model CorporateCategory {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  minQty      Int      @default(20)
+  imageUrl    String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model QuoteRequest {
+  id                String               @id @default(cuid())
+  reference         String               @unique
+  requestType       CorporateRequestType @default(DEVIS_ET_ECHANTILLON)
+  sampleType        SampleType?
+  companyName       String
+  contactName       String
+  email             String
+  phone             String
+  corporateCategory String
+  selectedItems     Json?
+  quoteLines        Json?
+  setupFeeXaf       Int                  @default(0)
+  discountPercent   Int                  @default(0)
+  quotedTotalXaf    Int                  @default(0)
+  depositPercent    Int                  @default(50)
+  depositPaidXaf    Int                  @default(0)
+  validityDays      Int                  @default(30)
+  professionSlug    String?
+  estimatedQty      Int
+  targetDate        String?
+  meetingSlot       String?
+  deliveryCity      String?
+  deliveryAddress   String?
+  details           String               @db.Text
+  logoFileUrl       String?
+  status            QuoteStatus          @default(NOUVEAU)
+  adminNotes        String?              @db.Text
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([status, requestType, createdAt])
+  @@index([phone])
+}
+
+model ProfessionOrder {
+  id                   String                   @id @default(cuid())
+  reference            String                   @unique
+  rosterToken          String?                  @unique
+  mode                 ProfessionOrderMode      @default(INDIVIDUEL)
+  professionSlug       String
+  professionName       String
+  productId            String?
+  productName          String
+  productSku           String?
+  basePriceXaf         Int                      @default(0)
+  agreedTotalXaf       Int                      @default(0)
+  depositPaidXaf       Int                      @default(0)
+  quantity             Int                      @default(1)
+  metalColor           String
+  sizeSpec             String
+  materialChoice       String
+  emblemChoice         String
+  titleOrGrade         String?
+  engravingName        String?
+  promotionYear        String?
+  mottoOrOrderNumber   String?
+  crestFileUrl         String?
+  wantWhatsappProof    Boolean                  @default(true)
+  wantPhysicalSample   Boolean                  @default(false)
+  customerName         String
+  customerPhone        String
+  customerEmail        String?
+  organizationOrSchool String?
+  deliveryCity         String
+  deliveryAddress      String
+  notes                String?                  @db.Text
+  status               ProfessionOrderStatus    @default(NOUVEAU)
+  adminNotes           String?                  @db.Text
+  rosterMembers        ProfessionRosterMember[]
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+
+  @@index([status, mode, createdAt])
+  @@index([customerPhone])
+}
+
+model ProfessionRosterMember {
+  id                String          @id @default(cuid())
+  professionOrderId String
+  professionOrder   ProfessionOrder @relation(fields: [professionOrderId], references: [id], onDelete: Cascade)
+  memberName        String
+  titleOrGrade      String?
+  sizeSpec          String
+  engravingText     String
+  phone             String?
+  depositPaid       Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+
+  @@index([professionOrderId, createdAt])
+}

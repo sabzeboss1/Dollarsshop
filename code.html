@@ -1,0 +1,670 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="fr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Dollars Bijoux &amp; DB Industrie | Haute Joaillerie &amp; Orfèvrerie</title>
+<!-- Tailwind CSS v3 CDN with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#c59a3f',
+              'gold-light': '#f4ebd0',
+              'gold-dark': '#9b7424',
+              dark: '#141414',
+              charcoal: '#1d1d1f',
+              muted: '#6e6e73',
+              cream: '#faf8f5',
+              border: '#e5e5ea',
+              card: '#fbfbfb'
+            }
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts: Playfair Display & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style data-purpose="custom-styling">
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1a1a1a;
+      background-color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .category-card {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      border-color: #d1d1d6;
+    }
+    .product-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.07);
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen flex flex-col antialiased selection:bg-brand-gold selection:text-white">
+<!-- BEGIN: MainHeader -->
+<header class="sticky top-0 z-50 bg-white border-b border-gray-200 transition-all duration-200" data-purpose="site-header">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+<!-- Brand Logo -->
+<a class="flex items-center gap-3 shrink-0 group" href="#"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8cb3UpBnIOVBDb6cHzhd4888N2oSXn5Yq_bVrE96Ux3kmuy44W6eCMSfr8c21KLm8O9wqluHseW696PVY164f6aERgqmeCTbF5qnaQ1gJWVl63qam5MbZrjGPhGJ_D6vO8n8Fplsy3vXDpjEiehskZO5fP-aS3lnXXnJd8ZmdxXJsu9U6mZabwPHM4XfCKEbpy-tfHOH0nYIHtYWpnt_nGByoe-YUWgscNeZBYL8C86NOfhlTRAH0" alt="Dollars Bijoux - The beginning of progress..." class="h-12 w-auto object-contain"></a>
+<!-- Search Input Container -->
+<div class="flex-1 max-w-xl mx-4 hidden md:block">
+<div class="relative w-full">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<circle cx="11" cy="11" r="8" stroke-width="2"></circle>
+<line stroke-linecap="round" stroke-width="2" x1="21" x2="16.65" y1="21" y2="16.65"></line>
+</svg>
+</div>
+<input class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-brand-gold/50 focus:border-brand-gold focus:bg-white transition-all text-gray-800 placeholder-gray-400" placeholder="Rechercher bagues, chaînes, créations corporate..." type="search">
+</div>
+</div>
+<!-- Action Elements: Currency selector & Cart -->
+<div class="flex items-center gap-4 sm:gap-6 shrink-0">
+<!-- Currency Dropdown -->
+<button class="hidden sm:flex items-center text-xs font-semibold text-gray-700 hover:text-black transition-colors focus:outline-none">
+<span>XAF (FCFA)</span>
+<svg class="w-3.5 h-3.5 ml-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<span class="hidden sm:inline-block h-4 w-px bg-gray-200"></span>
+<!-- Shopping Cart Button -->
+<a class="flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-800 hover:text-black py-1 px-2 rounded-lg transition-colors" href="#panier">
+<svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="font-medium">Panier</span>
+<span class="bg-[#d2a348] text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+</a>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<main class="flex-grow">
+<!-- BEGIN: HeroSection -->
+<section class="bg-[#faf8f5] py-12 lg:py-16 border-b border-[#f0eee9]" data-purpose="hero-banner">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+<!-- Hero Title and Editorial Description -->
+<div class="max-w-2xl">
+<p class="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-3">
+              HAUTE JOAILLERIE &amp; MANUFACTURE
+            </p>
+<h1 class="font-serif-title text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
+              Dollars Bijoux - DB industrie&nbsp;</h1>
+<p class="mt-4 text-sm sm:text-base text-gray-600 font-normal leading-relaxed">
+              Joaillerie contemporaine en acier 316L, orfèvrerie personnalisée et production industrielle de haute précision pour particuliers et professionnels.
+            </p>
+</div>
+<!-- Hero Call-to-actions -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+<!-- Explore Catalog Button -->
+<a class="inline-flex items-center justify-center gap-2.5 bg-black hover:bg-neutral-800 text-white px-5 py-3 rounded-lg text-xs sm:text-sm font-medium transition shadow-sm" href="#catalogue">
+<svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<rect height="7" rx="1" stroke-width="2" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1" stroke-width="2" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1" stroke-width="2" width="7" x="3" y="14"></rect>
+<rect height="7" rx="1" stroke-width="2" width="7" x="14" y="14"></rect>
+</svg>
+<span>Explorer le catalogue</span>
+</a>
+<!-- Corporate Section CTA Button -->
+<a class="inline-flex items-center justify-center gap-2.5 bg-white border border-gray-300 hover:border-black text-gray-800 hover:text-black px-5 py-3 rounded-lg text-xs sm:text-sm font-medium transition" href="#corporate">
+<svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Espace Corporate</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- END: HeroSection -->
+<!-- BEGIN: NewArrivalsSection -->
+<section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" data-purpose="new-arrivals">
+<!-- Section Title & Navigation Arrows -->
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-3">
+<h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">Nouveautés</h2>
+<span class="inline-block bg-[#fcf6e8] text-[#a47b2c] border border-[#e8d6ad] text-[10px] tracking-wider uppercase font-semibold px-2 py-0.5 rounded">
+            Dernières arrivées
+          </span>
+</div>
+<!-- Slider Navigation Controls -->
+<div class="flex items-center gap-1.5">
+<button aria-label="Précédent" class="w-8 h-8 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:border-black hover:text-black transition">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+<button aria-label="Suivant" class="w-8 h-8 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:border-black hover:text-black transition">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+</div>
+<!-- 4 Products Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Product 1 -->
+<div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm" data-purpose="product-item">
+<!-- Thumbnail & Tag -->
+<div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+<span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-gray-700 uppercase px-1.5 py-0.5 rounded">
+              NOUVEAUTÉ
+            </span>
+<img alt="Gourmette Impériale Dorée" class="object-cover w-full h-full rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIsOojWjLKwNLruK6jx29E85V1GP61OAi6Xo_aTGgvbH16aMWtxCmmz0Dmih--00zihKEup-3rEhldCeQK8iwh89lbKGWI8gGeah0BqXGCfdpJwZ0i0u5kngw4mvjNGf0ij8larF3vLR_sxrpboPklBxpjY24LAp-A9imOHJWnCTaj8wiWPvpxl-rCaIgq9tjwQy-8b3Re3JH71adjSVh2hmPkT77Qv3VggrbM0IY">
+</div>
+<!-- Info -->
+<div class="flex-grow flex flex-col">
+<h3 class="font-medium text-sm text-gray-900 line-clamp-1 mb-1">Gourmette Impériale Dorée</h3>
+<div class="flex items-center justify-between text-xs mt-1 mb-3">
+<span class="font-bold text-[#b58b38] text-sm">18 500 FCFA</span>
+<span class="flex items-center text-[11px] text-emerald-600 gap-1 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                En stock
+              </span>
+</div>
+<!-- Actions -->
+<div class="grid grid-cols-2 gap-2 mt-auto pt-2">
+<button class="text-[11px] border border-gray-300 hover:border-black rounded py-1.5 font-medium text-gray-800 transition">
+                Ajouter au panier
+              </button>
+<button class="text-[11px] bg-black hover:bg-neutral-800 text-white rounded py-1.5 font-medium transition">
+                Commander
+              </button>
+</div>
+</div>
+</div>
+<!-- Product 2 -->
+<div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm" data-purpose="product-item">
+<!-- Thumbnail & Tag -->
+<div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+<span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-gray-700 uppercase px-1.5 py-0.5 rounded">
+              ACIER PUR
+            </span>
+<img alt="Chevalière Sceau Héraldique" class="object-cover w-full h-full rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4i2Kj9VDWINKt1S4nAjVVMVEKx16bBEFE1Fnlj9BMP97j6tAhP6Wa7oIVBJmW-YRrjtMcw6fVKj5SohRF6MPTBoX7lP_lgL-ZbrFXulYmvM7zvfligvciSnwhtO2OIvaaU699nKeBAfJHC_Ywf3rPAMiA_gUo5HTMojsEgWOsJtvvkpLYmv0POG_g7Shy-U4bsOanw0zwutobVy5CQncyZQT8SnGjXgfPXo5oT94">
+</div>
+<!-- Info -->
+<div class="flex-grow flex flex-col">
+<h3 class="font-medium text-sm text-gray-900 line-clamp-1 mb-1">Chevalière Sceau Héraldique</h3>
+<div class="flex items-center justify-between text-xs mt-1 mb-3">
+<span class="font-bold text-[#b58b38] text-sm">12 500 FCFA</span>
+<span class="flex items-center text-[11px] text-emerald-600 gap-1 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                En stock
+              </span>
+</div>
+<!-- Actions -->
+<div class="grid grid-cols-2 gap-2 mt-auto pt-2">
+<button class="text-[11px] border border-gray-300 hover:border-black rounded py-1.5 font-medium text-gray-800 transition">
+                Ajouter au panier
+              </button>
+<button class="text-[11px] bg-black hover:bg-neutral-800 text-white rounded py-1.5 font-medium transition">
+                Commander
+              </button>
+</div>
+</div>
+</div>
+<!-- Product 3 -->
+<div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm" data-purpose="product-item">
+<!-- Thumbnail & Tag -->
+<div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+<span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-gray-700 uppercase px-1.5 py-0.5 rounded">
+              COFFRET DUO
+            </span>
+<img alt="Duo Cœur Aimanté Velours" class="object-cover w-full h-full rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQHyc7p3KxPE4QSyvfA9h0zXkQDdBJy_QUopLAvXa3pVuiaWgZZnG1uH1NboeZ48sP2XCVgaZ830e-mZXZdE_hKNdd-c6-B77HFQgfZQ8GW65ID4cl6WULuAjGhiVE_iBdVJa11sZiNux8Bmxdw1LVoCYI3bZVk_i-EBuwMPsGZj4cLAD9_P0LGfMEhliT70wjgUeWrKurzr31lWjM4Z9XtZauKqAR9mSaSXZcBtU">
+</div>
+<!-- Info -->
+<div class="flex-grow flex flex-col">
+<h3 class="font-medium text-sm text-gray-900 line-clamp-1 mb-1">Duo Cœur Aimanté Velours</h3>
+<div class="flex items-center justify-between text-xs mt-1 mb-3">
+<span class="font-bold text-[#b58b38] text-sm">22 000 FCFA</span>
+<span class="flex items-center text-[11px] text-gray-500 gap-1">
+<svg class="w-3 h-3 text-[#b58b38]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="2"></path></svg>
+                Coffret 2 pcs
+              </span>
+</div>
+<!-- Actions -->
+<div class="grid grid-cols-2 gap-2 mt-auto pt-2">
+<button class="text-[11px] border border-gray-300 hover:border-black rounded py-1.5 font-medium text-gray-800 transition">
+                Ajouter au panier
+              </button>
+<button class="text-[11px] bg-black hover:bg-neutral-800 text-white rounded py-1.5 font-medium transition">
+                Commander
+              </button>
+</div>
+</div>
+</div>
+<!-- Product 4 -->
+<div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm" data-purpose="product-item">
+<!-- Thumbnail & Tag -->
+<div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+<span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-gray-700 uppercase px-1.5 py-0.5 rounded">
+              OR 18K
+            </span>
+<img alt="Chaîne Corde Tressée 18K" class="object-cover w-full h-full rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdjbsJBsxaRoAngB0XkIBM_g5NEWFGYuLpu_liCv2tkkzOnvQPF7EXzfUspAdKCXXDg256aksHVIJcGtH2OPtHSiy3brFaR7kvX1w2hohtr-t3ctjjuIfJ3FqmRoAmIBXSEEJisjQfIEkfXPpUrXDNu5hzN-eQf1kZJasHyTPOS-XG11iUSzls_4x1EMbcFlbLkK0t0oB8Adpxku8mOyFyFlr9tt1TT8Qq7uVpi0Q">
+</div>
+<!-- Info -->
+<div class="flex-grow flex flex-col">
+<h3 class="font-medium text-sm text-gray-900 line-clamp-1 mb-1">Chaîne Corde Tressée 18K</h3>
+<div class="flex items-center justify-between text-xs mt-1 mb-3">
+<span class="font-bold text-[#b58b38] text-sm">16 000 FCFA</span>
+<span class="text-[11px] text-gray-500 font-medium">Inaltérable</span>
+</div>
+<!-- Actions -->
+<div class="grid grid-cols-2 gap-2 mt-auto pt-2">
+<button class="text-[11px] border border-gray-300 hover:border-black rounded py-1.5 font-medium text-gray-800 transition">
+                Ajouter au panier
+              </button>
+<button class="text-[11px] bg-black hover:bg-neutral-800 text-white rounded py-1.5 font-medium transition">
+                Commander
+              </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: NewArrivalsSection -->
+<!-- BEGIN: CategoriesSection -->
+<section class="py-12 sm:py-16 bg-[#faf8f5] border-t border-b border-gray-200" data-purpose="categories-grid" id="catalogue">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<!-- Header -->
+<div class="mb-8">
+<p class="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1">
+            CATALOGUE PARTICULIERS &amp; CADEAUX
+          </p>
+<h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">Nos catégories</h2>
+<p class="text-xs sm:text-sm text-gray-500 mt-1">Choisissez votre catégorie</p>
+</div>
+<!-- Two Columns Categories Grid matching Maquette layout -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+<!-- Row 1 -->
+<!-- Category 1: Bagues -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Bagues</span>
+<div class="flex items-center gap-4">
+<img alt="Bagues" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCULTZs59Ii7ZjAu8pg6iHbLDgCtnc30J7MNehapTlAlOLFwGbBrsVldvkvQh6M42IctULpw8Bzx3DUbLUPrLRJwwAr1Ccz3Jd81hgLsIzEejmf8MlljmIacWVkG5kQEaLQFrkSbEDGS9rJ9CCW6gj3vAvR-AClC2P-7kVm3eMDhr2nnswCX0E5_8HYC9HUK3rcMM8gA5GA6pdipugLskDFp_4Ln8ylCCmx45R4ndU">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Category 2: Chaînes de reins -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Chaînes de reins</span>
+<div class="flex items-center gap-4">
+<img alt="Chaînes de reins" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgc6WoS7XR5c4BIvopAADQCXah7Yyofo-jq4iq_Or7jK6aMuoZHxSz6q6T-qULAbpd-M3F1H9hepIqjvEEEa7mPhdu6Mx_qL1SCGq9tYswekI2Qgal6k8YXOVoRIgMnew7xBS__p7XhdBhZNrz71gGECzJbmx4lmDULEZILwMgOQzyOAqVb7qJIi3W2BkkUKY5Um7Z31XyPfyE5GUnUEXz3SL7n3hiHj8FHG6bl3w">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Row 2 -->
+<!-- Category 3: Chaînes -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Chaînes</span>
+<div class="flex items-center gap-4">
+<img alt="Chaînes" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKIneLE_c2lcUOdl1GfVp7_CNTAkh2NKV4ctZoIJF-xVaKWCoqzhRFCtDFkVGVRldPBgJxzqyGWUyHUpQHuKLcWQQPFsHjTqT_bkluUzBLfj6fLx0aVkz27zGfSlYBpJ7X5GcUZfVgbLUTXS1GFJJ7P6e6HtPyeoxcnsGX-8FBT9AQAZw7swcx5uvhEulQ0nm5KosylsneVxgZpFrCt3rD8fBYNosqIOjMRyeAtUM">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Category 4: Alliances de mariage -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<div class="flex flex-col">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Alliances de</span>
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">mariage</span>
+</div>
+<div class="flex items-center gap-4">
+<img alt="Alliances de mariage" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWCFnJlf1WjzCSTDTIB8donf6zb1u9o64EdYFGXIwP81MznZPhEjaSz_wHRkVmtDGuXYbEsPC8Pt-WqGKXka5HLUMtSn7_uy10Y31XxuDcnhaLIM9LbOK4SqaByN_poqolkIqbTIP-2UjBU0EQN8TyrALm9es8VS6PSgeyY4zUe78IfNWF0GHSnFaNlozU7FYMgjtOsJGiIKYEb3DNbx3Mj7Q66WwQ6rvCwpDaYxs">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Row 3 -->
+<!-- Category 5: Bagues de fiançailles -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<div class="flex flex-col">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Bagues de</span>
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">fiançailles</span>
+</div>
+<div class="flex items-center gap-4">
+<img alt="Bagues de fiançailles" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMQi5SfUmiJbFVcCglGz0pF0PIAYZ76_8xaCLRuyHA04chODjFebhFCMT21jxRlp7wWn3E27CSVABj_u0DT9-FrFR8qcWK_D3TGNJftb3_92vI0673fHEWHNG54j1sZneYwnzWJiSLwwGOD2OpsFgx9r56hk3_U0QYXCImuJ7LeUcm9Kn42uW1_4arWrbxJ4FTcTZl42UApUHEVQDj_Y7tay-_vl2EZ9wSjoeI0Bo">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Category 6: Boucles d'oreilles -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Boucles d'oreilles</span>
+<div class="flex items-center gap-4">
+<img alt="Boucles d'oreilles" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDacpRUO_Zstm5rXqJ36IFb8bOcDeJHipPtX9eaiBWqYc0cp8BHJ1--scHaMUuvU5a-E8zfgGaYr89CUcSKYIfwnYbJnr9ed2t5B0vff387nHzXRxVevZ-uWEsamN11A75o4gfbC0GX3bEc5eBmxlOtIVdPgTihnbxxWe8OwCsriD0WpzJLQmJQYdZ9StkYxB3e5QJEf6wyhAFQ9AkaI-IPhGNXnNPT9rnoKkuPtM">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Row 4 -->
+<!-- Category 7: Chevillières -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Chevillières</span>
+<div class="flex items-center gap-4">
+<img alt="Chevillières" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8q-ppAsfSQ-WfkRLWTYjELIJoecz9wDoMJWSXUdBkjR1ADSRLteOdVh0i9E_16-kick2AQmQfn8FTHQbFiX_FB3C-L1wIJ8W9anZhSdO2E8Wub2EFFyAf_ru8wPoieQDyPAFr98-GqzL4ATTI86Y2BCnZxu-PckV5y4zcKz_Ek5w6hBSuCXeo4WMFkQQTq2f2EKsMFX3pzuajEiZMIRsDzzmQt_UBPzIVyMI6i7U">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Category 8: Gourmettes -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Gourmettes</span>
+<div class="flex items-center gap-4">
+<img alt="Gourmettes" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqTocXbqfAc3dXL2JwXLdort8PCDNm9xCLgmPaohPs_g8o8qiuq5kzf1Di2jAvEs11AqN6a-lDY9ICtYAaaniqb47KNvpvd8B8LtOTzfj2c5jLKem_HbHaSiUZRQ0GD20K-cqiP5ybjzRhyS6G8WlEba78Ug-u8rypcuTPxFEE8ihSVelvwr3KVYDRGdHEWBbTNy692KnwX-O8rvxHFcZlGEcVaZd3nSaR8pIs-qI">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Row 5 -->
+<!-- Category 9: Montres -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Montres</span>
+<div class="flex items-center gap-4">
+<img alt="Montres" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnY_cysYLUkiGcY4zdlIdPKROAfdcn2K90_77wkNnFl-My7OAxkzJuONFBvSuW4SVOiiZJzQVcpmCogoHAAf7fwhnE9KDdLq1bNPyk3ylHv5t2ARnMyT6HQgMq2uAuZ0xWS6-t-d1jBssBRTJwybkHGAJjPOHheuRro-BSP1bUFqd18K1TWkVN4dZ0CkbyOoL5FWdZDqpS077ELuInEkTp50cTDI91MULql2y73ks">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+<!-- Category 10: Packs complets -->
+<a class="category-card flex items-center justify-between bg-white border border-gray-200 rounded-xl px-6 py-4 shadow-sm hover:border-gray-400 group" href="#">
+<span class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Packs complets</span>
+<div class="flex items-center gap-4">
+<img alt="Packs complets" class="w-14 h-12 object-contain group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDS0NV4Gtym00iWIGczVQKZvqrYhYvpOyzsh2FhB1o_LqGTET2xRd6v_EsvUEHOPkCRZ_WsfMRBfDjW7x6GYiSqcIDGk-RPuaTvz15byGHypew-8qyw3tYKDk6V8OvYalvtKh6YnCnXNGesisTYK_NyIEadjtT15w3MWoEjkwm2XdvUKv2MQnARLLgJq4Lo6OpQr3TxpCskG5tUcJIxcDeiocmItZHJppVuoW4J4M">
+<div class="h-6 w-px bg-gray-200"></div>
+<span class="text-gray-400 group-hover:text-black group-hover:translate-x-1 transition text-lg">→</span>
+</div>
+</a>
+</div>
+</div>
+</section>
+<!-- END: CategoriesSection -->
+<!-- BEGIN: CorporateSection -->
+<!-- BEGIN: ProfessionJewelrySection -->
+<section class="py-12 sm:py-16 bg-white border-b border-gray-200 relative overflow-hidden" data-purpose="profession-collections" id="metiers"><img alt="Atelier de joaillerie et gravure héraldique" class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-[0.06] blur-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp7P3l2WZP9vRPLqSadzcY9ZpdTV9eoY6o-G6toLLRELMt2p4CJvTmdMOfXkOx4_FedbHbGJroQDf4WQR6fQwUSYUzm-O7kYPGaBuyuq-v5-h7vw2qyTNi3ns1G7SQbuN-3u5CnvpQQVG1m-TRkUUmfujkVIdmGNQCZqUKDZV18nsf7FVpLNS4-gJ_HMhWQP9uVyBbmqXiUG2pTchdC2S3cq37WVpkFGGXKT0F5zw"><div class="absolute inset-0 bg-white/85 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <!-- Section Header -->
+    <div class="mb-10 max-w-2xl">
+      <p class="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-2">
+        DISTINCTIONS &amp; VOCATIONS
+      </p>
+      <h2 class="font-serif-title text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 tracking-tight">
+        Bijoux par corps de métier
+      </h2>
+      <p class="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+        Chevalières, pendentifs emblématiques et boutons de manchette gravés aux symboles de votre profession ou corporation.
+      </p>
+    </div>
+
+    <!-- 4 Profession Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Profession Card 1: Santé & Médecine -->
+      <div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm group hover:border-gray-400 transition">
+        <div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+          <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-[#b58b38] uppercase px-1.5 py-0.5 rounded">
+            ORDRE MÉDICAL
+          </span>
+          <img alt="Santé &amp; Médecine - Caducée et symboles de serment" class="object-cover w-full h-full rounded group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDM3M7dafLW2Wx3PoaY7KxFcBLoMBhubIOmowbDqFiEWYIXAeASxvrCG6bKCH5jOwmIO4uHoQMRj6C7a74LKgXfU74p9VRx5A-feKYDtbChkpUZYErWoPHATBIsjY411VZjHvXh5CrQ3-HRm327b160nSPbvlG4pnDxGBzkWB0rCcM1uxRqcmu-hqTolmIpKTe_tDUG0OwHnCxEsGmNfl2xVQjRTmIFmTweKKl1gdI">
+        </div>
+        <div class="flex-grow flex flex-col">
+          <h3 class="font-serif-title text-base sm:text-lg font-bold text-gray-900 mb-1.5">
+            Santé &amp; Médecine
+          </h3>
+          <p class="text-xs text-gray-600 font-normal leading-relaxed mb-4 flex-grow">
+            Médecins, chirurgiens, pharmaciens. Caducée et symboles de serment en acier 316L et or.
+          </p>
+          <div class="mt-auto pt-2 border-t border-gray-100 flex items-center justify-between">
+            <a class="text-xs font-semibold text-gray-900 group-hover:text-[#b58b38] inline-flex items-center gap-1.5 transition-colors" href="#catalogue">
+              <span>Découvrir la collection</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profession Card 2: Droit & Justice -->
+      <div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm group hover:border-gray-400 transition">
+        <div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+          <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-[#b58b38] uppercase px-1.5 py-0.5 rounded">
+            BARREAU &amp; NOTARIAT
+          </span>
+          <img alt="Droit &amp; Justice - Balance de Thémis et sceaux officiels" class="object-cover w-full h-full rounded group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2McMdMBWCIZd08z_e2qXjl1Z4vg_sdJjBV7V3Lm6Ttl69mCuj6_J0x6x5f9y6we2TBp7a2TKQRP3fyygSxK4wEEOmZJeyaL7_LJU1pRpiwEhzLFMQ3KMKcP3Uy0uS9ox-KmErAwbMjJ3MlTkPvnR6rfbgQLoHnWrrFy1jIfj0rHDAdi9iVjEdevWlQb0ybf7h_wfWUdPqi4ll-n-lIhBbmlka9ayIK1k-KoELaok">
+        </div>
+        <div class="flex-grow flex flex-col">
+          <h3 class="font-serif-title text-base sm:text-lg font-bold text-gray-900 mb-1.5">
+            Droit &amp; Justice
+          </h3>
+          <p class="text-xs text-gray-600 font-normal leading-relaxed mb-4 flex-grow">
+            Avocats, magistrats, notaires. Balance de Thémis et sceaux officiels gravés.
+          </p>
+          <div class="mt-auto pt-2 border-t border-gray-100 flex items-center justify-between">
+            <a class="text-xs font-semibold text-gray-900 group-hover:text-[#b58b38] inline-flex items-center gap-1.5 transition-colors" href="#catalogue">
+              <span>Découvrir la collection</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profession Card 3: Ingénieurs & Architectes -->
+      <div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm group hover:border-gray-400 transition">
+        <div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+          <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-[#b58b38] uppercase px-1.5 py-0.5 rounded">
+            GENIE &amp; CONCEPTION
+          </span>
+          <img alt="Ingénieurs &amp; Architectes - Compas et équerres" class="object-cover w-full h-full rounded group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtPyQkd_gMg9KxOW8chVnyVc06vb73gCy23jA93addFkawwb-4ac48EQspva6yBMb3vNdctMIye6Nq_iuzMEezS4NRUcVTImvV5UgQNA8RfEhJjnK6bg2RjHPhdTTUb4LbEy5Rxk5enwbat0bHWNXHDQ5YW8PKXw4dXqn6d-xEeKcds-Gb6glp2dvnwmWvPBE7Lu77GDMM2a47oHeksAPf_Eb0nOkdEnkq0U3sLkY">
+        </div>
+        <div class="flex-grow flex flex-col">
+          <h3 class="font-serif-title text-base sm:text-lg font-bold text-gray-900 mb-1.5">
+            Ingénieurs &amp; Architectes
+          </h3>
+          <p class="text-xs text-gray-600 font-normal leading-relaxed mb-4 flex-grow">
+            Bâtisseurs, géomètres, designers. Compas, équerres et précision technique.
+          </p>
+          <div class="mt-auto pt-2 border-t border-gray-100 flex items-center justify-between">
+            <a class="text-xs font-semibold text-gray-900 group-hover:text-[#b58b38] inline-flex items-center gap-1.5 transition-colors" href="#catalogue">
+              <span>Découvrir la collection</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profession Card 4: Forces de Défense & Armées -->
+      <div class="product-card bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col p-4 shadow-sm group hover:border-gray-400 transition">
+        <div class="relative bg-gray-50 rounded-lg aspect-square mb-4 flex items-center justify-center p-3 overflow-hidden">
+          <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm border border-gray-200 text-[9px] font-bold text-[#b58b38] uppercase px-1.5 py-0.5 rounded">
+            HONNEUR &amp; PRESTIGE
+          </span>
+          <img alt="Forces de Défense &amp; Armées - Chevalières héraldiques et insignes d'honneur" class="object-cover w-full h-full rounded group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3Do6Fi3aZW8s6hcSB2nXspJEfUAlYUgn6EneL0h1XwIiQUbvseKqPI97wuMO8gr1RFwvQmnU4epqa4Ayd8AClYuj26-0dFz_QXzWntp8az4kAE-s0fBbOPi55ZjwwCx3JzhXHmEtpUm10D6-c7IaSRR8yiO8u9sehhiy8Mt9AG99jEVExfapKtykbi654Jz8DwFjRgDjfCcJ_PWRN9z5xokcfwyDUZ0JNy_KsMEk">
+        </div>
+        <div class="flex-grow flex flex-col">
+          <h3 class="font-serif-title text-base sm:text-lg font-bold text-gray-900 mb-1.5">
+            Forces de Défense &amp; Armées
+          </h3>
+          <p class="text-xs text-gray-600 font-normal leading-relaxed mb-4 flex-grow">
+            Officiers, promotions militaires et vétérans. Chevalières héraldiques et insignes d’honneur.
+          </p>
+          <div class="mt-auto pt-2 border-t border-gray-100 flex items-center justify-between">
+            <a class="text-xs font-semibold text-gray-900 group-hover:text-[#b58b38] inline-flex items-center gap-1.5 transition-colors" href="#catalogue">
+              <span>Découvrir la collection</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- END: ProfessionJewelrySection --><section class="text-white py-14 sm:py-16 relative overflow-hidden" data-purpose="corporate-b2b" id="corporate" style="background-color: rgb(36, 36, 38);"><img alt="Orfèvrerie corporate et gravure sur acier" class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-[0.06] blur-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnHgWOVttQOrjY8OCxDGaSVHCScqiKA0lvPfxP5bfx_M78E4SDtObPHSfqba34OG7a9V3PD41MYhS52sZlXFm6wMEwEljv_MMrMilZ428dBdW_p4khs1KnZlQViSK3QK0I75WvJWtp_zHS5tJA2EX_f60bDtoIIWVhTC4amWGkGscCzG5OcQBR_qp5ffI2PekJwP2dDlxS347A9_5wCB9itOznqgegTdgXW6LlQrc"><div class="absolute inset-0 pointer-events-none bg-neutral-900/75"></div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+<!-- Corporate Header with Call to action Button -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-10 border-b border-neutral-800">
+<div class="max-w-3xl">
+<p class="text-[10px] tracking-[0.25em] font-semibold text-[#c59a3f] uppercase mb-2">
+              DB INDUSTRIE • ENTREPRISES &amp; INSTITUTIONS
+            </p>
+<h2 class="font-serif-title text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 text-white">
+              Espace Corporate
+            </h2>
+<p class="text-xs sm:text-sm font-normal leading-relaxed text-neutral-200">
+              Manufacture spécialisée dans les pièces d'orfèvrerie d'entreprise, insignes honorifiques et cadeaux protocolaires. Réactivité industrielle et gravure micrométrique sur acier inaltérable.
+            </p>
+</div>
+<div>
+<a class="inline-flex items-center gap-2 bg-[#d7aa52] hover:bg-[#c59a3f] text-black text-xs sm:text-sm font-semibold px-5 py-3 rounded-lg shadow-md transition" href="#devis">
+<svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Demander un devis</span>
+</a>
+</div>
+</div>
+<!-- 5 Corporate Categories Displayed -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mt-8">
+<!-- Corporate Item 1 -->
+<div class="bg-neutral-900/90 rounded-xl p-3 border border-neutral-800 hover:border-neutral-700 transition flex flex-col group">
+<div class="bg-white rounded-lg aspect-square flex items-center justify-center p-3 mb-3 overflow-hidden">
+<img alt="Pin's &amp; insignes" class="object-contain w-full h-full group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuANTLdyyjhKxdi-eI1i4qgsZgeuws5hPVClt_jaKvJWXrSGVwMC7b9W31abd0RsIG2NFpcKWcotJN8WamMO5mwGeK05_l92SBjU3uV6pWogZX2ouU7uFBTLlyPGSi8eF2TvIfsmFAr0N88yy5oFY0w5v8At-3tOz5mUs5aNq3fV3M8LPaEZnG6LE4z9Okic64W9Eq3vPVXLyeqGQVR85tu3AmjlbebbQLBzYJA3bto">
+</div>
+<p class="text-xs font-medium text-neutral-200 text-center tracking-wide text-gray-700">Pin's &amp; insignes</p>
+</div>
+<!-- Corporate Item 2 -->
+<div class="bg-neutral-900/90 rounded-xl p-3 border border-neutral-800 hover:border-neutral-700 transition flex flex-col group">
+<div class="bg-white rounded-lg aspect-square flex items-center justify-center p-3 mb-3 overflow-hidden">
+<img alt="Boutons de manchette" class="object-contain w-full h-full group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0UIkN0W6FGEXqVybHcg5Iy7Asv_bfgUB6iHjjOsYP70_GgNn6m3JVkveXLfHdeXI4iqTJ2-al_FgCgA9t35VqQFF6wDvfQNEZY9qJk0Sa3TPwA_LM6d1hBVtHzxc16I07Go9bWA9vG3Jij_tMtLuONBYpT7zqLC4NHQbwsw7K_yA6nofHdDnYAYf-oGV_Jdi7oXHiS0MQ23zMIGQ3at5FpCQTL9TUz5jC1Q_hxKE">
+</div>
+<p class="text-xs font-medium text-neutral-200 text-center tracking-wide text-gray-700">Boutons de manchette</p>
+</div>
+<!-- Corporate Item 3 -->
+<div class="bg-neutral-900/90 rounded-xl p-3 border border-neutral-800 hover:border-neutral-700 transition flex flex-col group">
+<div class="bg-white rounded-lg aspect-square flex items-center justify-center p-3 mb-3 overflow-hidden">
+<img alt="Porte-clés gravés" class="object-contain w-full h-full group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwcN_OVE1ZYb3SbmotoC9x5DNekLjpP5mT0rbEqvut6As37qQsKCknco7mUJKRZK6fdqKYQwtYPx-lFKaK0NjSzBWfoYIFVIbrTBfsqh0zwgFTkB2N2-IEJoTmbgnuynhS__3GQdHg9q-F13ENkapcFF7kq5bbTK3mr3ee_Pae_h9Wipirh8CbV55aKkgMqWk0BCzQWMQF6C4ZkH7Dp4Me079fQgTEY6CGprIOOiQ">
+</div>
+<p class="text-xs font-medium text-neutral-200 text-center tracking-wide text-gray-700">Porte-clés gravés</p>
+</div>
+<!-- Corporate Item 4 -->
+<div class="bg-neutral-900/90 rounded-xl p-3 border border-neutral-800 hover:border-neutral-700 transition flex flex-col group">
+<div class="bg-white rounded-lg aspect-square flex items-center justify-center p-3 mb-3 overflow-hidden">
+<img alt="Médailles &amp; trophées" class="object-contain w-full h-full group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9hjySGFtkwarDGHYOHpBAMFBPtASl0HGhst1BRKo0brhjjTZY4-5N0LeJT98p8xJReOAm9MbMIx6FL8BkEDs-mVCpBVLtw6yqzggxRy-T5iyHAOgZa1cjQ_ueCSDtiTY8HnDFK74fXOKLJCvjKSuKKl1MZzrpEYBROIB3da5a4p-hq4WoIOP_rJCMGr-Ur1lcZQGQUxgqOvQ6PjwQKro-IJt-xKxwyfFdZIFpFvM">
+</div>
+<p class="text-xs font-medium text-neutral-200 text-center tracking-wide text-gray-700">Médailles &amp; trophées</p>
+</div>
+<!-- Corporate Item 5 -->
+<div class="bg-neutral-900/90 rounded-xl p-3 border border-neutral-800 hover:border-neutral-700 transition flex flex-col group col-span-2 sm:col-span-1">
+<div class="bg-white rounded-lg aspect-square flex items-center justify-center p-3 mb-3 overflow-hidden">
+<img alt="Coffrets cadeaux" class="object-contain w-full h-full group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFGecU7ztP7JHZSgSJrC6DM4oOSiEl1_j_D3T-F40gtbzAqTeJVP70PYYeC1GL_iR0iQbEL2uqSDUhdAGJUOinX0b2pgk4eH0HryzBou4KN08FJZdu_12XIxWG12fMqC62JKjfqq_J2A5DwbEbj_yy6c9mnwbbYSwHMjmPCn4Zpdsrd8gC6iVCsUBF38zY_Z68KYK4cbfOskiqmUbHc1ahfppCtADEps6k55SzcNA">
+</div>
+<p class="text-xs font-medium text-neutral-200 text-center tracking-wide text-gray-700">Coffrets cadeaux</p>
+</div>
+</div>
+</div>
+</section>
+<!-- END: CorporateSection -->
+<!-- BEGIN: TrustBannerSection -->
+<section class="py-10 bg-white border-b border-gray-200" data-purpose="trust-badges">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+<!-- Trust Item 1 -->
+<div class="flex items-center gap-4 pt-4 md:pt-0 md:px-4">
+<div class="text-[#c59a3f] shrink-0">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+<path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-sm font-semibold text-gray-900">Personnalisation</h4>
+<p class="text-xs text-gray-500 mt-0.5">Gravure, marquage et créations sur mesure.</p>
+</div>
+</div>
+<!-- Trust Item 2 -->
+<div class="flex items-center gap-4 pt-4 md:pt-0 md:px-4">
+<div class="text-[#c59a3f] shrink-0">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+<path d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.559.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.894.149c-.424.07-.764.383-.929.78-.165.398-.143.854.107 1.204l.527.738c.32.447.27.1.06-.12l-.773.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.398.165-.71.505-.781.929l-.15.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.27-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.272-.806.108-1.204-.165-.397-.506-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-sm font-semibold text-gray-900">Fabrication en atelier</h4>
+<p class="text-xs text-gray-500 mt-0.5">Production locale, précision et qualité.</p>
+</div>
+</div>
+<!-- Trust Item 3 -->
+<div class="flex items-center gap-4 pt-4 md:pt-0 md:px-4">
+<div class="text-[#c59a3f] shrink-0">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+<path d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25H4.125C3.504 7.5 3 8.004 3 8.625v7.5c0 .621.504 1.125 1.125 1.125h2.25m6-8.625v1.875a.375.375 0 00.375.375h4.125" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-sm font-semibold text-gray-900">Livraison</h4>
+<p class="text-xs text-gray-500 mt-0.5">Expédition rapide et sécurisée dans la sous-région.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: TrustBannerSection -->
+</main>
+<!-- BEGIN: MainFooter -->
+<footer class="bg-black text-white pt-10 pb-6 border-t border-neutral-900" data-purpose="site-footer">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<!-- Logo and Navigation Row -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-neutral-800">
+<!-- Footer Logo -->
+<div class="flex items-center gap-2"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8cb3UpBnIOVBDb6cHzhd4888N2oSXn5Yq_bVrE96Ux3kmuy44W6eCMSfr8c21KLm8O9wqluHseW696PVY164f6aERgqmeCTbF5qnaQ1gJWVl63qam5MbZrjGPhGJ_D6vO8n8Fplsy3vXDpjEiehskZO5fP-aS3lnXXnJd8ZmdxXJsu9U6mZabwPHM4XfCKEbpy-tfHOH0nYIHtYWpnt_nGByoe-YUWgscNeZBYL8C86NOfhlTRAH0" alt="Dollars Bijoux" class="h-9 w-auto object-contain"></div>
+<!-- Links -->
+<nav class="flex flex-wrap items-center justify-center gap-6 text-xs text-neutral-300">
+<a class="hover:text-white transition" href="#">Accueil</a>
+<a class="hover:text-white transition" href="#catalogue">Catalogue</a>
+<a class="hover:text-white transition" href="#corporate">Espace Corporate</a>
+<a class="hover:text-white transition" href="#">À propos</a>
+<a class="hover:text-white transition" href="#">Contact</a>
+</nav>
+</div>
+<!-- Copyright and Legal Mentions -->
+<div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-3">
+<p>© 2025 Dollars Bijoux - DB Industrie. Tous droits réservés.</p>
+<div class="flex items-center gap-4">
+<a class="hover:text-neutral-300 transition" href="#">Mentions légales</a>
+<span>|</span>
+<a class="hover:text-neutral-300 transition" href="#">Conditions de vente</a>
+<span>|</span>
+<a class="hover:text-neutral-300 transition" href="#">Politique de confidentialité</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- END: MainFooter -->
+
+
+
+
+
+
+
+
+</body></html>
