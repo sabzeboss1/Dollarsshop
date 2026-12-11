@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { ProductCard, type ProductCardData } from "./ProductCard";
 
@@ -15,53 +16,48 @@ export interface CatalogItem extends ProductCardData {
 
 interface CatalogueInteractiveProps {
   products: CatalogItem[];
+  totalCount: number;
   categories: { id: string; name: string; slug: string }[];
   initialQuery?: string;
   initialCategory?: string;
   initialSort?: string;
 }
 
-function normalize(str: string): string {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
 export function CatalogueInteractive({
   products,
+  totalCount,
   categories,
   initialQuery = "",
   initialCategory = "",
   initialSort = "recent",
 }: CatalogueInteractiveProps) {
+  const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [categorySlug, setCategorySlug] = useState(initialCategory);
   const [sort, setSort] = useState(initialSort);
+  const isFirstMount = useRef(true);
 
-  const filtered = useMemo(() => {
-    const tokens = normalize(query).split(/\s+/).filter(Boolean);
+  const pushFilters = (nextQ: string, nextCat: string, nextSort: string) => {
+    const qs = new URLSearchParams();
+    if (nextQ.trim()) qs.set("q", nextQ.trim());
+    if (nextCat) qs.set("categorie", nextCat);
+    if (nextSort && nextSort !== "recent") qs.set("tri", nextSort);
+    const str = qs.toString();
+    router.push(str ? `/catalogue?${str}` : "/catalogue");
+  };
 
-    const list = products.filter((p) => {
-      if (categorySlug && p.categorySlug !== categorySlug) return false;
-      if (tokens.length > 0) {
-        const hay = normalize(
-          `${p.name} ${p.sku} ${p.material} ${p.shortDesc} ${p.badge || ""} ${p.categoryName}`
-        );
-        if (!tokens.every((t) => hay.includes(t))) return false;
-      }
-      return true;
-    });
-
-    if (sort === "price_asc") {
-      return [...list].sort((a, b) => a.priceXaf - b.priceXaf);
+  // Debounced server-side search so 1000+ products stay instant
+  useEffect(() => {
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
     }
-    if (sort === "price_desc") {
-      return [...list].sort((a, b) => b.priceXaf - a.priceXaf);
-    }
-    return list;
-  }, [products, query, categorySlug, sort]);
+    const timer = setTimeout(() => {
+      pushFilters(query, categorySlug, sort);
+    }, 280);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   const hasFilters = Boolean(query || categorySlug || sort !== "recent");
 
@@ -69,11 +65,12 @@ export function CatalogueInteractive({
     setQuery("");
     setCategorySlug("");
     setSort("recent");
+    router.push("/catalogue");
   };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-      {/* Real-time B2C Filters sidebar */}
+      {/* Server-synced Filters sidebar */}
       <aside className="lg:col-span-1 space-y-6">
         <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-5">
           <div>
@@ -92,7 +89,10 @@ export function CatalogueInteractive({
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
+                  onClick={() => {
+                    setQuery("");
+                    pushFilters("", categorySlug, sort);
+                  }}
                   aria-label="Effacer"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black cursor-pointer"
                 >
@@ -108,7 +108,11 @@ export function CatalogueInteractive({
             </label>
             <select
               value={categorySlug}
-              onChange={(e) => setCategorySlug(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCategorySlug(next);
+                pushFilters(query, next, sort);
+              }}
               className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-black"
             >
               <option value="">Toutes les catégories</option>
@@ -126,7 +130,11 @@ export function CatalogueInteractive({
             </label>
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSort(next);
+                pushFilters(query, categorySlug, next);
+              }}
               className="w-full text-sm px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-black"
             >
               <option value="recent">Nouveautés</option>
@@ -147,12 +155,12 @@ export function CatalogueInteractive({
         </div>
       </aside>
 
-      {/* Live B2C Products Grid */}
+      {/* Paginated B2C Products Grid */}
       <div className="lg:col-span-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-gray-200">
           <p className="text-xs text-gray-600">
-            <span className="font-semibold text-gray-900">{filtered.length}</span> création
-            {filtered.length > 1 ? "s" : ""} disponible{filtered.length > 1 ? "s" : ""}
+            <span className="font-semibold text-gray-900">{totalCount}</span> création
+            {totalCount > 1 ? "s" : ""} disponible{totalCount > 1 ? "s" : ""}
             {query.trim() && (
               <span>
                 {" "}
@@ -162,7 +170,7 @@ export function CatalogueInteractive({
           </p>
         </div>
 
-        {filtered.length === 0 ? (
+        {products.length === 0 ? (
           <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-12 text-center">
             <p className="font-serif-title text-lg font-bold text-gray-900">
               Aucun bijou ne correspond à cette recherche
@@ -180,7 +188,7 @@ export function CatalogueInteractive({
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
-            {filtered.map((product) => (
+            {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

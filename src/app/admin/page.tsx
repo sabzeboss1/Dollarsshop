@@ -99,10 +99,17 @@ export default async function AdminDashboardPage() {
             Tableau de bord
           </h1>
         </div>
-        <p className="text-xs text-gray-500">
-          Devise active : <strong className="text-gray-900">XAF (FCFA)</strong> • Règlement B2C :{" "}
-          <strong className="text-gray-900">Paiement à la livraison</strong>
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs text-gray-500">
+            Devise active : <strong className="text-gray-900">XAF (FCFA)</strong>
+          </p>
+          <Link
+            href="/admin/rapports"
+            className="inline-flex items-center gap-1.5 bg-[#141414] hover:bg-black text-[#d7aa52] text-xs font-semibold px-4 py-2 rounded-lg transition"
+          >
+            <span>Rapports, Graphes &amp; Exports →</span>
+          </Link>
+        </div>
       </div>
 
       {/* Primary Executive KPIs */}

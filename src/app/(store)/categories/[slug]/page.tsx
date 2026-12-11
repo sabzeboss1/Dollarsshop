@@ -3,13 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/store/ProductCard";
+import { Pagination } from "@/components/store/Pagination";
 import { JsonLd } from "@/components/store/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { getStoreConfig } from "@/lib/settings";
+import { resolveProductionDays } from "@/server/modules/delivery/delivery.service";
 
 export const revalidate = 60;
 
+const PAGE_SIZE = 24;
+
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }
 
 export async function generateStaticParams() {
@@ -31,49 +37,79 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     description:
       category.seoDescription ||
       category.description ||
-      `Découvrez notre collection ${category.name} chez Dollars Bijoux. Livraison rapide avec paiement à la livraison.`,
+      `Découvrez notre collection ${category.name} chez Dollars Bijoux. Livraison rapide et paiement Mobile Money ou à la livraison.`,
     alternates: {
       canonical: `/categories/${category.slug}`,
     },
   };
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
+export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const { slug } = await params;
-  const category = await prisma.category.findUnique({
-    where: { slug },
-    include: {
-      products: {
-        where: { isPublished: true, professionId: null },
-        orderBy: [{ isNew: "desc" }, { createdAt: "desc" }],
-        include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
-      },
-    },
-  });
+  const sp = await searchParams;
+  const currentPage = Math.max(1, Number.parseInt(sp.page || "1", 10) || 1);
 
+  const category = await prisma.category.findUnique({ where: { slug } });
   if (!category) notFound();
 
-  const otherCategories = await prisma.category.findMany({
-    where: { slug: { not: slug } },
-    orderBy: { sortOrder: "asc" },
-  });
+  const whereClause = {
+    categoryId: category.id,
+    isPublished: true,
+    professionId: null,
+  };
 
-  const productCards = category.products.map((p) => ({
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    badge: p.badge,
-    priceXaf: p.priceXaf,
-    stockQty: p.stockQty,
-    stockLabel: p.stockLabel,
-    isCustomizable: p.isCustomizable,
-    isProfessionProduct: false,
-    defaultMetalColor: p.metalColors[0],
-    defaultSizeSpec: p.availableSizes[0],
-    defaultMaterialChoice: p.materialOptions[0],
-    imageUrl: p.images[0]?.url || "/images/demo/product-default.svg",
-    imageAlt: p.images[0]?.alt || p.name,
-  }));
+  const [totalCount, products, otherCategories, storeConfig] = await Promise.all([
+    prisma.product.count({ where: whereClause }),
+    prisma.product.findMany({
+      where: whereClause,
+      orderBy: [{ isNew: "desc" }, { createdAt: "desc" }],
+      skip: (currentPage - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      include: {
+        images: { orderBy: { sortOrder: "asc" }, take: 1 },
+        reviews: { where: { isApproved: true }, select: { rating: true } },
+      },
+    }),
+    prisma.category.findMany({
+      where: { slug: { not: slug } },
+      orderBy: { sortOrder: "asc" },
+    }),
+    getStoreConfig(),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+  const productCards = products.map((p) => {
+    const revCount = p.reviews.length;
+    const avg = revCount > 0 ? p.reviews.reduce((s, r) => s + r.rating, 0) / revCount : null;
+    const timing = resolveProductionDays(
+      {
+        fabricationType: p.fabricationType,
+        productionMinDays: p.productionMinDays,
+        productionMaxDays: p.productionMaxDays,
+      },
+      storeConfig
+    );
+    return {
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      badge: p.badge,
+      priceXaf: p.priceXaf,
+      stockQty: p.stockQty,
+      stockLabel: p.stockLabel,
+      isCustomizable: p.isCustomizable,
+      isProfessionProduct: false,
+      defaultMetalColor: p.metalColors[0],
+      defaultSizeSpec: p.availableSizes[0],
+      defaultMaterialChoice: p.materialOptions[0],
+      deliveryBadge: timing.badgeLabel,
+      avgRating: avg,
+      reviewCount: revCount,
+      imageUrl: p.images[0]?.url || "/images/demo/product-default.svg",
+      imageAlt: p.images[0]?.alt || p.name,
+    };
+  });
 
   return (
     <>
@@ -85,7 +121,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ])}
       />
 
-      <section className="bg-[#faf8f5] border-b border-[#f0eee9] py-10 sm:py-12">
+      <section className="bg-[#faf8f5] border-b border-[#f0eee9] py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="text-xs text-gray-500 mb-3 flex items-center gap-2">
             <Link href="/" className="hover:text-black">
@@ -100,27 +136,27 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </nav>
 
           <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-2">
-            CATÉGORIE PARTICULIERS &amp; CADEAUX
+            CATÉGORIE PARTICULIERS &amp; CADEAUX ({totalCount})
           </p>
-          <h1 className="font-serif-title text-3xl sm:text-4xl font-bold text-gray-900">
+          <h1 className="font-serif-title text-2xl sm:text-4xl font-bold text-gray-900">
             {category.name}
           </h1>
           {category.description && (
-            <p className="text-sm text-gray-600 mt-2 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-gray-600 mt-2 max-w-2xl leading-relaxed">
               {category.description}
             </p>
           )}
         </div>
       </section>
 
-      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-10 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {productCards.length === 0 ? (
           <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-10 text-center">
             <p className="font-serif-title text-lg font-bold text-gray-900">
               Nouvelles créations bientôt disponibles dans cette catégorie
             </p>
             <p className="text-xs text-gray-600 mt-2">
-              Contactez notre atelier pour une pièce sur mesure ou consultez les autres collections.
+              Consultez les autres collections disponibles en stock.
             </p>
             <Link
               href="/catalogue"
@@ -130,15 +166,22 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
-            {productCards.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
+              {productCards.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              basePath={`/categories/${category.slug}`}
+            />
+          </>
         )}
 
         {/* Internal linking for SEO */}
-        <div className="mt-16 pt-10 border-t border-gray-200">
+        <div className="mt-14 pt-8 border-t border-gray-200">
           <h2 className="font-serif-title text-xl font-bold text-gray-900 mb-4">
             Autres catégories
           </h2>

@@ -18,6 +18,7 @@ import { resolveProductionDays } from "@/server/modules/delivery/delivery.servic
 import { formatXaf, getSiteUrl } from "@/lib/utils";
 
 export const revalidate = 60;
+export const dynamicParams = true;
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -25,8 +26,11 @@ interface ProductPageProps {
 
 export async function generateStaticParams() {
   try {
+    // Pre-generate top 50 flagship products at build time; remaining 1000+ pages generate on-demand via ISR
     const products = await prisma.product.findMany({
       where: { isPublished: true },
+      orderBy: [{ isFeatured: "desc" }, { isNew: "desc" }, { updatedAt: "desc" }],
+      take: 50,
       select: { slug: true },
     });
     return products.map((p) => ({ slug: p.slug }));

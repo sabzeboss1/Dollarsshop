@@ -2,27 +2,42 @@ import Link from "next/link";
 import { Globe, CheckCircle2, AlertTriangle, ExternalLink, Pencil } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { SeoRevalidateButton } from "@/components/admin/SeoRevalidateButton";
+import { Pagination } from "@/components/store/Pagination";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSeoPage() {
-  const [products, categoriesCount, professionsCount] = await Promise.all([
-    prisma.product.findMany({
-      orderBy: { updatedAt: "desc" },
-      include: {
-        category: { select: { name: true } },
-        images: { orderBy: { sortOrder: "asc" }, take: 1 },
-      },
-    }),
-    prisma.category.count(),
-    prisma.profession.count(),
-  ]);
+const PAGE_SIZE = 30;
 
-  const publishedCount = products.filter((p) => p.isPublished).length;
+export default async function AdminSeoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const sp = await searchParams;
+  const currentPage = Math.max(1, Number.parseInt(sp.page || "1", 10) || 1);
+
+  const [totalProducts, publishedCount, products, categoriesCount, professionsCount] =
+    await Promise.all([
+      prisma.product.count(),
+      prisma.product.count({ where: { isPublished: true } }),
+      prisma.product.findMany({
+        orderBy: { updatedAt: "desc" },
+        skip: (currentPage - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        include: {
+          category: { select: { name: true } },
+          images: { orderBy: { sortOrder: "asc" }, take: 1 },
+        },
+      }),
+      prisma.category.count(),
+      prisma.profession.count(),
+    ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
   const realPhotosCount = products.filter(
     (p) => p.images[0] && !p.images[0].url.includes("/images/demo/")
   ).length;
-  const totalSitemapUrls = 7 + 3 + publishedCount + categoriesCount + professionsCount;
+  const totalSitemapUrls = 8 + 3 + publishedCount + categoriesCount + professionsCount;
 
   return (
     <div className="space-y-8">
@@ -61,7 +76,7 @@ export default async function AdminSeoPage() {
           <p className="text-xs text-gray-500">Bijoux indexables</p>
           <p className="text-2xl font-bold text-emerald-700 mt-2">
             {publishedCount}{" "}
-            <span className="text-xs font-normal text-gray-400">/ {products.length}</span>
+            <span className="text-xs font-normal text-gray-400">/ {totalProducts}</span>
           </p>
           <p className="text-[11px] text-gray-500 mt-1">JSON-LD Product + Prix XAF actif</p>
         </div>
@@ -180,6 +195,12 @@ export default async function AdminSeoPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        basePath="/admin/seo"
+      />
     </div>
   );
 }

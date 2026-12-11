@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  BarChart3,
   Gem,
   FolderTree,
   Award,
@@ -51,6 +52,7 @@ export function AdminSidebar({
       title: "Pilotage",
       items: [
         { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true, badge: 0 },
+        { href: "/admin/rapports", label: "Rapports & Graphes", icon: BarChart3, exact: false, badge: 0 },
       ],
     },
     {
