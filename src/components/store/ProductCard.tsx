@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Package } from "lucide-react";
+import { Package, Star } from "lucide-react";
 import { formatXaf } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 
@@ -20,6 +20,9 @@ export interface ProductCardData {
   defaultMetalColor?: string;
   defaultSizeSpec?: string;
   defaultMaterialChoice?: string;
+  deliveryBadge?: string;
+  avgRating?: number | null;
+  reviewCount?: number;
   imageUrl: string;
   imageAlt: string;
 }
@@ -106,6 +109,23 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
         </Link>
+
+        {(product.avgRating || product.deliveryBadge) && (
+          <div className="flex flex-wrap items-center gap-1.5 mb-1">
+            {product.avgRating && (product.reviewCount ?? 0) > 0 && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-gray-700">
+                <Star className="w-3 h-3 text-[#c59a3f]" fill="#c59a3f" strokeWidth={1.5} />
+                <span>{product.avgRating.toFixed(1)}</span>
+                <span className="text-gray-400">({product.reviewCount})</span>
+              </span>
+            )}
+            {product.deliveryBadge && (
+              <span className="text-[9px] font-semibold bg-[#faf8f5] border border-gray-200 text-gray-600 px-1.5 py-0.5 rounded">
+                {product.deliveryBadge}
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs mt-0.5 mb-2 sm:mb-3">
           <span className="font-bold text-[#b58b38] text-xs sm:text-sm leading-tight">

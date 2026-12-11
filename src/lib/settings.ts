@@ -17,6 +17,25 @@ export interface StoreConfig {
   gscVerification: string | null;
   gaMeasurementId: string | null;
   metaPixelId: string | null;
+  // Mobile Money manuel & règles paiement
+  omMerchantCode: string | null;
+  omMerchantName: string | null;
+  omUssdTemplate: string;
+  momoMerchantCode: string | null;
+  momoMerchantName: string | null;
+  momoUssdTemplate: string;
+  paymentExpiryHours: number;
+  engravingDepositPercent: number;
+  requireDepositOnEngraving: boolean;
+  // Délais fabrication
+  orderCutoffHour: number;
+  defaultLaserMinDays: number;
+  defaultLaserMaxDays: number;
+  defaultPrintMinDays: number;
+  defaultPrintMaxDays: number;
+  defaultBespokeMinDays: number;
+  defaultBespokeMaxDays: number;
+  smsProvider: string;
 }
 
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
@@ -26,7 +45,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   contactEmail: "contact@dollarsbijoux.com",
   contactPhone: "+237 6 00 00 00 00",
   atelierCity: "Douala, Cameroun",
-  deliveryNote: "Expédition rapide et paiement à la livraison dans la sous-région.",
+  deliveryNote: "Expédition rapide et paiement sécurisé dans la sous-région.",
   rccmNumber: null,
   niuNumber: null,
   freeShippingThresholdXaf: 40000,
@@ -36,6 +55,23 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   gscVerification: null,
   gaMeasurementId: null,
   metaPixelId: null,
+  omMerchantCode: "699000000",
+  omMerchantName: "DOLLARS BIJOUX DB INDUSTRIE",
+  omUssdTemplate: "#150*47*{code}*{amount}#",
+  momoMerchantCode: "677000000",
+  momoMerchantName: "DOLLARS BIJOUX DB INDUSTRIE",
+  momoUssdTemplate: "*126*1*{code}*{amount}#",
+  paymentExpiryHours: 24,
+  engravingDepositPercent: 50,
+  requireDepositOnEngraving: true,
+  orderCutoffHour: 14,
+  defaultLaserMinDays: 1,
+  defaultLaserMaxDays: 2,
+  defaultPrintMinDays: 2,
+  defaultPrintMaxDays: 3,
+  defaultBespokeMinDays: 5,
+  defaultBespokeMaxDays: 10,
+  smsProvider: "MANUAL",
 };
 
 export async function getStoreConfig(): Promise<StoreConfig> {
@@ -59,13 +95,33 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       gscVerification: setting.gscVerification,
       gaMeasurementId: setting.gaMeasurementId,
       metaPixelId: setting.metaPixelId,
+      omMerchantCode: setting.omMerchantCode,
+      omMerchantName: setting.omMerchantName,
+      omUssdTemplate: setting.omUssdTemplate,
+      momoMerchantCode: setting.momoMerchantCode,
+      momoMerchantName: setting.momoMerchantName,
+      momoUssdTemplate: setting.momoUssdTemplate,
+      paymentExpiryHours: setting.paymentExpiryHours,
+      engravingDepositPercent: setting.engravingDepositPercent,
+      requireDepositOnEngraving: setting.requireDepositOnEngraving,
+      orderCutoffHour: setting.orderCutoffHour,
+      defaultLaserMinDays: setting.defaultLaserMinDays,
+      defaultLaserMaxDays: setting.defaultLaserMaxDays,
+      defaultPrintMinDays: setting.defaultPrintMinDays,
+      defaultPrintMaxDays: setting.defaultPrintMaxDays,
+      defaultBespokeMinDays: setting.defaultBespokeMinDays,
+      defaultBespokeMaxDays: setting.defaultBespokeMaxDays,
+      smsProvider: setting.smsProvider,
     };
   } catch {
     return DEFAULT_STORE_CONFIG;
   }
 }
 
-export function computeBoxExtraFee(boxOption: string | undefined, config: Pick<StoreConfig, "velvetBoxFeeXaf" | "giftBoxFeeXaf">): number {
+export function computeBoxExtraFee(
+  boxOption: string | undefined,
+  config: Pick<StoreConfig, "velvetBoxFeeXaf" | "giftBoxFeeXaf">
+): number {
   if (!boxOption) return 0;
   const lower = boxOption.toLowerCase();
   if (lower.includes("velours")) return config.velvetBoxFeeXaf;

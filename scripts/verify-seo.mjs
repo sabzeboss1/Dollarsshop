@@ -23,11 +23,10 @@ async function main() {
   // B2C product
   await check("/bijoux/gourmette-imperiale-doree", [
     "Gourmette Impériale Dorée",
-    "Personnalisez votre produit",
-    "Étape 1 – Essentiels",
     "Guide des tailles",
     "\"@type\":\"Product\"",
-    "\"@type\":\"AggregateRating\"",
+    "\"@type\":\"OfferShippingDetails\"",
+    "\"@type\":\"FAQPage\"",
     "\"priceCurrency\":\"XAF\"",
     "\"price\":18500",
     "InStock",
@@ -53,11 +52,19 @@ async function main() {
     "\"lowPrice\":",
   ]);
 
-  // Corporate B2B multi-range + RDV
+  // Corporate B2B multi-range + RDV + Paid Samples Showcase
   await check("/corporate", [
     "Espace Corporate",
+    "Commandez &amp; payez un échantillon",
+    "Coffret Découverte Entreprise",
     "Étape 1 – Brief Multi-gammes",
-    "RDV avec échantillons au siège",
+  ]);
+
+  // FAQPage SEO
+  await check("/faq", [
+    "Questions fréquentes",
+    "\"@type\":\"FAQPage\"",
+    "Orange Money",
   ]);
 
   // Editorial Guides & Article JSON-LD
@@ -70,11 +77,13 @@ async function main() {
     "Taille 58",
   ]);
 
-  // Google Merchant Center XML Feed
+  // Google Merchant Center XML Feed with shipping & handling time
   await check("/feeds/google-merchant.xml", [
     "<rss version=\"2.0\" xmlns:g=\"http://base.google.com/ns/1.0\">",
     "<g:price>",
     "XAF</g:price>",
+    "<g:min_handling_time>",
+    "<g:shipping>",
     "<g:identifier_exists>no</g:identifier_exists>",
   ]);
 

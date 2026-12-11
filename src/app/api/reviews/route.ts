@@ -33,13 +33,33 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Bijou introuvable." }, { status: 404 });
     }
 
+    // Auto-verify purchase if orderReference matches a delivered order containing this product
+    let isVerified = false;
+    const cleanOrderRef = d.orderReference?.trim().toUpperCase() || null;
+    if (cleanOrderRef && cleanOrderRef.startsWith("CMD-")) {
+      const deliveredOrder = await prisma.order.findFirst({
+        where: {
+          reference: cleanOrderRef,
+          status: "LIVRE",
+          items: { some: { productId: d.productId } },
+        },
+        select: { id: true },
+      });
+      if (deliveredOrder) {
+        isVerified = true;
+      }
+    }
+
     const review = await prisma.review.create({
       data: {
         productId: d.productId,
         authorName: d.authorName,
         authorCity: d.authorCity || null,
+        orderReference: cleanOrderRef,
         rating: d.rating,
         comment: d.comment,
+        photos: d.photos || [],
+        isVerified,
         isApproved: false,
       },
     });
@@ -47,7 +67,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         review,
-        message: "Merci ! Votre avis a bien été soumis et sera publié après validation atelier.",
+        isVerified,
+        message: isVerified
+          ? "Merci ! Votre avis d'achat vérifié a bien été soumis et sera publié après validation."
+          : "Merci ! Votre avis a bien été soumis et sera publié après validation atelier.",
       },
       { status: 201 }
     );

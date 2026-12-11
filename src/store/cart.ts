@@ -21,6 +21,8 @@ export interface CartItem {
   symbolChoice?: string;
   boxOption?: string;
   customNotes?: string;
+  customValues?: Record<string, string>;
+  estimatedDeliveryLabel?: string;
 }
 
 interface CartState {
@@ -45,6 +47,7 @@ function makeItemKey(item: Omit<CartItem, "key">) {
     item.symbolChoice || "",
     item.boxOption || "",
     item.customNotes || "",
+    item.customValues ? JSON.stringify(item.customValues) : "",
   ]
     .map((v) => v.trim())
     .join("::");

@@ -12,6 +12,8 @@ import {
   ShoppingBag,
   FileSpreadsheet,
   MessageSquareText,
+  Smartphone,
+  MessageSquare,
   Users,
   Settings,
   ExternalLink,
@@ -23,6 +25,8 @@ interface AdminSidebarProps {
   userEmail: string;
   userRole?: string;
   pendingOrders: number;
+  pendingPayments?: number;
+  pendingSms?: number;
   pendingProfessionOrders: number;
   pendingQuotes: number;
   pendingReviews: number;
@@ -33,6 +37,8 @@ export function AdminSidebar({
   userEmail,
   userRole = "ADMIN",
   pendingOrders,
+  pendingPayments = 0,
+  pendingSms = 0,
   pendingProfessionOrders,
   pendingQuotes,
   pendingReviews,
@@ -66,6 +72,20 @@ export function AdminSidebar({
           icon: ShoppingBag,
           exact: false,
           badge: pendingOrders,
+        },
+        {
+          href: "/admin/paiements",
+          label: "Paiements MoMo / OM",
+          icon: Smartphone,
+          exact: false,
+          badge: pendingPayments,
+        },
+        {
+          href: "/admin/sms",
+          label: "File SMS & Réassort",
+          icon: MessageSquare,
+          exact: false,
+          badge: pendingSms,
         },
         {
           href: "/admin/dossiers-metiers",

@@ -19,7 +19,7 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function generateReference(prefix: "CMD" | "DEV" | "ECH" | "MET"): string {
+export function generateReference(prefix: "CMD" | "DEV" | "ECH" | "MET" | "PAY"): string {
   const year = new Date().getFullYear();
   const rand = Math.floor(1000 + Math.random() * 9000);
   const ts = Date.now().toString().slice(-3);

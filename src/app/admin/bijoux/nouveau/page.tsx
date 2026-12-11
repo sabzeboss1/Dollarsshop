@@ -4,9 +4,13 @@ import { ProductForm } from "@/components/admin/ProductForm";
 export const dynamic = "force-dynamic";
 
 export default async function NewProductPage() {
-  const [categories, professions] = await Promise.all([
+  const [categories, professions, measurementGuides] = await Promise.all([
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     prisma.profession.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    prisma.measurementGuide.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, title: true, durationSec: true },
+    }),
   ]);
 
   return (
@@ -20,7 +24,11 @@ export default async function NewProductPage() {
         </h1>
       </div>
 
-      <ProductForm categories={categories} professions={professions} />
+      <ProductForm
+        categories={categories}
+        professions={professions}
+        measurementGuides={measurementGuides}
+      />
     </div>
   );
 }

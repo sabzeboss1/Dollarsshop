@@ -3,12 +3,29 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Upload, Trash2, Search, SlidersHorizontal } from "lucide-react";
+import { Upload, Trash2, Search, SlidersHorizontal, Clock, Video, Plus } from "lucide-react";
 import { formatXaf, slugify } from "@/lib/utils";
 
 interface OptionItem {
   id: string;
   name: string;
+}
+
+interface MeasurementGuideOption {
+  id: string;
+  title: string;
+  durationSec: number;
+}
+
+export interface CustomFieldDraft {
+  label: string;
+  fieldType: "TEXT_SHORT" | "TEXT_LONG" | "SELECT" | "DATE" | "IMAGE";
+  required: boolean;
+  maxLength?: number | null;
+  options: string[];
+  extraFeeXaf: number;
+  extraDays: number;
+  helperText?: string;
 }
 
 export interface ProductFormInitial {
@@ -27,9 +44,18 @@ export interface ProductFormInitial {
   isFeatured: boolean;
   isCustomizable: boolean;
   isPublished: boolean;
+  fabricationType?: "PRET_A_EXPEDIER" | "GRAVURE_LASER" | "IMPRESSION" | "SUR_MESURE";
+  productionMinDays?: number;
+  productionMaxDays?: number;
+  engravingExtraDays?: number;
+  videoUrl?: string;
+  videoThumbnailUrl?: string;
+  videoDurationSec?: number;
+  measurementGuideId?: string;
   metalColors: string[];
   availableSizes: string[];
   materialOptions: string[];
+  customFields?: CustomFieldDraft[];
   categoryId: string;
   professionId: string;
   seoTitle: string;
@@ -40,6 +66,7 @@ export interface ProductFormInitial {
 interface ProductFormProps {
   categories: OptionItem[];
   professions: OptionItem[];
+  measurementGuides?: MeasurementGuideOption[];
   initial?: ProductFormInitial;
 }
 
@@ -54,7 +81,12 @@ function parseCsvList(input: string): string[] {
     .filter(Boolean);
 }
 
-export function ProductForm({ categories, professions, initial }: ProductFormProps) {
+export function ProductForm({
+  categories,
+  professions,
+  measurementGuides = [],
+  initial,
+}: ProductFormProps) {
   const router = useRouter();
   const isEdit = Boolean(initial?.id);
 
@@ -72,6 +104,18 @@ export function ProductForm({ categories, professions, initial }: ProductFormPro
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
   const [isCustomizable, setIsCustomizable] = useState(initial?.isCustomizable ?? true);
   const [isPublished, setIsPublished] = useState(initial?.isPublished ?? true);
+  const [fabricationType, setFabricationType] = useState<
+    "PRET_A_EXPEDIER" | "GRAVURE_LASER" | "IMPRESSION" | "SUR_MESURE"
+  >(initial?.fabricationType || "PRET_A_EXPEDIER");
+  const [productionMinDays, setProductionMinDays] = useState(initial?.productionMinDays ?? 0);
+  const [productionMaxDays, setProductionMaxDays] = useState(initial?.productionMaxDays ?? 0);
+  const [engravingExtraDays, setEngravingExtraDays] = useState(initial?.engravingExtraDays ?? 1);
+  const [videoUrl, setVideoUrl] = useState(initial?.videoUrl || "");
+  const [videoDurationSec, setVideoDurationSec] = useState(initial?.videoDurationSec ?? 45);
+  const [measurementGuideId, setMeasurementGuideId] = useState(initial?.measurementGuideId || "");
+  const [customFields, setCustomFields] = useState<CustomFieldDraft[]>(
+    initial?.customFields || []
+  );
   const [metalColorsCsv, setMetalColorsCsv] = useState(
     initial?.metalColors?.length ? initial.metalColors.join(", ") : DEFAULT_COLORS
   );
@@ -153,6 +197,14 @@ export function ProductForm({ categories, professions, initial }: ProductFormPro
           isFeatured,
           isCustomizable,
           isPublished,
+          fabricationType,
+          productionMinDays: Number(productionMinDays) || 0,
+          productionMaxDays: Number(productionMaxDays) || 0,
+          engravingExtraDays: Number(engravingExtraDays) || 0,
+          videoUrl: videoUrl.trim() || null,
+          videoDurationSec: videoUrl.trim() ? Number(videoDurationSec) || 45 : null,
+          measurementGuideId: measurementGuideId || null,
+          customFields: customFields.filter((f) => f.label.trim().length >= 2),
           metalColors: parseCsvList(metalColorsCsv),
           availableSizes: parseCsvList(availableSizesCsv),
           materialOptions: parseCsvList(materialOptionsCsv),
@@ -494,6 +546,306 @@ export function ProductForm({ categories, professions, initial }: ProductFormPro
             ))}
           </div>
         )}
+      </div>
+
+      {/* Fabrication, Délais & Vidéos de Mesure */}
+      <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-5">
+        <div className="flex items-center gap-2">
+          <Clock className="w-4 h-4 text-[#b58b38]" strokeWidth={1.75} />
+          <h2 className="font-serif-title text-lg font-bold text-gray-900">
+            Fabrication, délais de livraison &amp; vidéos
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Type de fabrication *
+            </label>
+            <select
+              value={fabricationType}
+              onChange={(e) =>
+                setFabricationType(
+                  e.target.value as "PRET_A_EXPEDIER" | "GRAVURE_LASER" | "IMPRESSION" | "SUR_MESURE"
+                )
+              }
+              className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-black"
+            >
+              <option value="PRET_A_EXPEDIER">Prêt à expédier (stock immédiat)</option>
+              <option value="GRAVURE_LASER">Gravure laser (1-2 j ouvrés par défaut)</option>
+              <option value="IMPRESSION">Impression personnalisée (2-3 j ouvrés par défaut)</option>
+              <option value="SUR_MESURE">Fabrication sur mesure (5-10 j ouvrés par défaut)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Délai fab. min (j)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={90}
+              value={productionMinDays}
+              onChange={(e) => setProductionMinDays(Number(e.target.value))}
+              className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+            />
+            <p className="text-[10px] text-gray-400 mt-0.5">0 = valeur par défaut</p>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Délai fab. max (j)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={90}
+              value={productionMaxDays}
+              onChange={(e) => setProductionMaxDays(Number(e.target.value))}
+              className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Jours ajoutés si gravure (+j)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={15}
+              value={engravingExtraDays}
+              onChange={(e) => setEngravingExtraDays(Number(e.target.value))}
+              className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1 flex items-center gap-1">
+              <Video className="w-3.5 h-3.5 text-[#b58b38]" />
+              <span>Vidéo produit (YouTube / MP4)</span>
+            </label>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Vidéo guide de mesure liée
+            </label>
+            <select
+              value={measurementGuideId}
+              onChange={(e) => setMeasurementGuideId(e.target.value)}
+              className="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-black"
+            >
+              <option value="">Aucune vidéo de mesure</option>
+              {measurementGuides.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title} ({g.durationSec}s)
+                </option>
+              ))}
+            </select>
+            {videoUrl && (
+              <input
+                type="number"
+                min={5}
+                max={600}
+                value={videoDurationSec}
+                onChange={(e) => setVideoDurationSec(Number(e.target.value))}
+                placeholder="Durée (sec)"
+                className="mt-1.5 w-full text-[11px] px-2.5 py-1 border border-gray-200 rounded"
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Custom Fields Builder */}
+        <div className="pt-4 border-t border-gray-100 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold text-gray-900">
+                Champs de personnalisation spécifiques à ce produit ({customFields.length})
+              </p>
+              <p className="text-[11px] text-gray-500">
+                Ajoutez des champs sur mesure (ex. Photo à imprimer, Date, Prénom gravé) avec supplément et délai dédié.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setCustomFields((prev) => [
+                    ...prev,
+                    {
+                      label: "Prénom à graver",
+                      fieldType: "TEXT_SHORT",
+                      required: false,
+                      maxLength: 18,
+                      options: [],
+                      extraFeeXaf: 0,
+                      extraDays: 1,
+                      helperText: "Majuscules conseillées",
+                    },
+                  ])
+                }
+                className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#faf8f5] border border-gray-300 hover:border-black px-2.5 py-1.5 rounded-lg cursor-pointer"
+              >
+                <Plus className="w-3 h-3" /> Modèle Gravure
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCustomFields((prev) => [
+                    ...prev,
+                    {
+                      label: "Photo à imprimer",
+                      fieldType: "IMAGE",
+                      required: true,
+                      maxLength: null,
+                      options: [],
+                      extraFeeXaf: 2000,
+                      extraDays: 2,
+                      helperText: "Photo nette (JPG ou PNG)",
+                    },
+                  ])
+                }
+                className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#faf8f5] border border-gray-300 hover:border-black px-2.5 py-1.5 rounded-lg cursor-pointer"
+              >
+                <Plus className="w-3 h-3" /> Modèle Photo Impression
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCustomFields((prev) => [
+                    ...prev,
+                    {
+                      label: "",
+                      fieldType: "TEXT_SHORT",
+                      required: false,
+                      maxLength: 30,
+                      options: [],
+                      extraFeeXaf: 0,
+                      extraDays: 0,
+                      helperText: "",
+                    },
+                  ])
+                }
+                className="inline-flex items-center gap-1 text-[11px] font-semibold bg-black text-white px-2.5 py-1.5 rounded-lg cursor-pointer"
+              >
+                <Plus className="w-3 h-3" /> Champ libre
+              </button>
+            </div>
+          </div>
+
+          {customFields.map((cf, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-lg bg-[#faf8f5] border border-gray-200 items-center text-xs"
+            >
+              <input
+                type="text"
+                value={cf.label}
+                onChange={(e) =>
+                  setCustomFields((prev) =>
+                    prev.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item))
+                  )
+                }
+                placeholder="Libellé (ex. Date, Initiales...)"
+                className="sm:col-span-3 bg-white px-2.5 py-1.5 border border-gray-300 rounded"
+              />
+              <select
+                value={cf.fieldType}
+                onChange={(e) =>
+                  setCustomFields((prev) =>
+                    prev.map((item, i) =>
+                      i === idx
+                        ? { ...item, fieldType: e.target.value as CustomFieldDraft["fieldType"] }
+                        : item
+                    )
+                  )
+                }
+                className="sm:col-span-2 bg-white px-2 py-1.5 border border-gray-300 rounded"
+              >
+                <option value="TEXT_SHORT">Texte court</option>
+                <option value="TEXT_LONG">Texte long</option>
+                <option value="DATE">Date</option>
+                <option value="IMAGE">Fichier image</option>
+                <option value="SELECT">Liste choix</option>
+              </select>
+              <input
+                type="number"
+                min={0}
+                step={500}
+                value={cf.extraFeeXaf}
+                onChange={(e) =>
+                  setCustomFields((prev) =>
+                    prev.map((item, i) =>
+                      i === idx ? { ...item, extraFeeXaf: Number(e.target.value) || 0 } : item
+                    )
+                  )
+                }
+                placeholder="+FCFA"
+                title="Supplément FCFA"
+                className="sm:col-span-2 bg-white px-2 py-1.5 border border-gray-300 rounded"
+              />
+              <input
+                type="number"
+                min={0}
+                max={30}
+                value={cf.extraDays}
+                onChange={(e) =>
+                  setCustomFields((prev) =>
+                    prev.map((item, i) =>
+                      i === idx ? { ...item, extraDays: Number(e.target.value) || 0 } : item
+                    )
+                  )
+                }
+                placeholder="+j"
+                title="Jours de délai ajoutés"
+                className="sm:col-span-1 bg-white px-2 py-1.5 border border-gray-300 rounded"
+              />
+              <input
+                type="text"
+                value={cf.helperText || ""}
+                onChange={(e) =>
+                  setCustomFields((prev) =>
+                    prev.map((item, i) =>
+                      i === idx ? { ...item, helperText: e.target.value } : item
+                    )
+                  )
+                }
+                placeholder="Aide client"
+                className="sm:col-span-2 bg-white px-2 py-1.5 border border-gray-300 rounded"
+              />
+              <label className="sm:col-span-1 inline-flex items-center gap-1 text-[11px]">
+                <input
+                  type="checkbox"
+                  checked={cf.required}
+                  onChange={(e) =>
+                    setCustomFields((prev) =>
+                      prev.map((item, i) =>
+                        i === idx ? { ...item, required: e.target.checked } : item
+                      )
+                    )
+                  }
+                />
+                Req.
+              </label>
+              <button
+                type="button"
+                onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}
+                className="sm:col-span-1 justify-self-end text-gray-400 hover:text-red-600 cursor-pointer"
+                title="Supprimer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* SEO & Live Google Preview */}

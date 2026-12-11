@@ -1,7 +1,7 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
-import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
+import { HelpDrawer } from "@/components/layout/HelpDrawer";
 import { prisma } from "@/lib/prisma";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <CartDrawer />
       <main className="flex-grow">{children}</main>
       <Footer logoUrl={logoUrl} />
-      <FloatingWhatsApp whatsappNumber={whatsappNumber} />
+      <HelpDrawer whatsappNumber={whatsappNumber} />
     </>
   );
 }

@@ -6,8 +6,15 @@ import { ProductDetailClient } from "@/components/store/ProductDetailClient";
 import { ProductReviewsSection } from "@/components/store/ProductReviewsSection";
 import { ProductCard } from "@/components/store/ProductCard";
 import { JsonLd } from "@/components/store/JsonLd";
-import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildProductJsonLd,
+  buildVideoObjectJsonLd,
+} from "@/lib/seo";
+import { PRODUCT_QUICK_FAQ } from "@/lib/faq";
 import { getStoreConfig } from "@/lib/settings";
+import { resolveProductionDays } from "@/server/modules/delivery/delivery.service";
 import { formatXaf, getSiteUrl } from "@/lib/utils";
 
 export const revalidate = 60;
@@ -62,12 +69,14 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const [product, storeConfig] = await Promise.all([
+  const [product, storeConfig, zones] = await Promise.all([
     prisma.product.findUnique({
       where: { slug },
       include: {
         category: true,
         profession: true,
+        measurementGuide: true,
+        customFields: { orderBy: { sortOrder: "asc" } },
         images: { orderBy: { sortOrder: "asc" } },
         reviews: {
           where: { isApproved: true },
@@ -76,38 +85,75 @@ export default async function ProductPage({ params }: ProductPageProps) {
       },
     }),
     getStoreConfig(),
+    prisma.deliveryZone.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
 
   if (!product || !product.isPublished) notFound();
 
-  const related = await prisma.product.findMany({
+  // Smart Upsell: fetch complementary B2C products (prioritizing other categories + featured so upsell always displays 4 pieces)
+  const upsellRaw = await prisma.product.findMany({
     where: {
       isPublished: true,
       id: { not: product.id },
       ...(product.professionId
         ? { professionId: product.professionId }
-        : { professionId: null, categoryId: product.categoryId }),
+        : { professionId: null }),
     },
-    take: 4,
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
+    orderBy: [{ isFeatured: "desc" }, { isNew: "desc" }, { createdAt: "desc" }],
+    take: 8,
+    include: {
+      images: { orderBy: { sortOrder: "asc" }, take: 1 },
+      reviews: { where: { isApproved: true }, select: { rating: true } },
+    },
   });
 
-  const relatedCards = related.map((p) => ({
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    badge: p.badge,
-    priceXaf: p.priceXaf,
-    stockQty: p.stockQty,
-    stockLabel: p.stockLabel,
-    isCustomizable: p.isCustomizable,
-    isProfessionProduct: Boolean(p.professionId),
-    defaultMetalColor: p.metalColors[0],
-    defaultSizeSpec: p.availableSizes[0],
-    defaultMaterialChoice: p.materialOptions[0],
-    imageUrl: p.images[0]?.url || "/images/demo/product-default.svg",
-    imageAlt: p.images[0]?.alt || p.name,
-  }));
+  // Prefer complementary items (different category first for true upsell), then fill up to 4
+  const complementary = upsellRaw.filter((p) => p.categoryId !== product.categoryId);
+  const sameCategory = upsellRaw.filter((p) => p.categoryId === product.categoryId);
+  const related = [...complementary, ...sameCategory].slice(0, 4);
+
+  const prodTiming = resolveProductionDays(
+    {
+      fabricationType: product.fabricationType,
+      productionMinDays: product.productionMinDays,
+      productionMaxDays: product.productionMaxDays,
+      engravingExtraDays: product.engravingExtraDays,
+    },
+    storeConfig
+  );
+
+  const relatedCards = related.map((p) => {
+    const revCount = p.reviews.length;
+    const avg =
+      revCount > 0 ? p.reviews.reduce((s, r) => s + r.rating, 0) / revCount : null;
+    const timing = resolveProductionDays(
+      {
+        fabricationType: p.fabricationType,
+        productionMinDays: p.productionMinDays,
+        productionMaxDays: p.productionMaxDays,
+      },
+      storeConfig
+    );
+    return {
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      badge: p.badge,
+      priceXaf: p.priceXaf,
+      stockQty: p.stockQty,
+      stockLabel: p.stockLabel,
+      isCustomizable: p.isCustomizable,
+      isProfessionProduct: Boolean(p.professionId),
+      defaultMetalColor: p.metalColors[0],
+      defaultSizeSpec: p.availableSizes[0],
+      defaultMaterialChoice: p.materialOptions[0],
+      deliveryBadge: timing.badgeLabel,
+      avgRating: avg,
+      reviewCount: revCount,
+      imageUrl: p.images[0]?.url || "/images/demo/product-default.svg",
+      imageAlt: p.images[0]?.alt || p.name,
+    };
+  });
 
   return (
     <>
@@ -122,10 +168,39 @@ export default async function ProductPage({ params }: ProductPageProps) {
           stockQty: product.stockQty,
           categoryName: product.category.name,
           isProfessionProduct: Boolean(product.professionId),
+          handlingMinDays: prodTiming.min,
+          handlingMaxDays: prodTiming.max,
+          transitMinDays: zones[0]?.minDays ?? 1,
+          transitMaxDays: zones[0]?.maxDays ?? 2,
+          shippingFeeXaf: zones[0]?.feeXaf ?? storeConfig.defaultDeliveryFeeXaf,
           images: product.images,
           reviews: product.reviews,
         })}
       />
+      <JsonLd data={buildFaqJsonLd(PRODUCT_QUICK_FAQ)} />
+      {product.videoUrl && (
+        <JsonLd
+          data={buildVideoObjectJsonLd({
+            name: `Présentation vidéo — ${product.name}`,
+            description: product.shortDesc,
+            contentUrl: product.videoUrl,
+            thumbnailUrl: product.videoThumbnailUrl || product.images[0]?.url,
+            durationSec: product.videoDurationSec,
+          })}
+        />
+      )}
+      {product.measurementGuide && (
+        <JsonLd
+          data={buildVideoObjectJsonLd({
+            name: product.measurementGuide.title,
+            description:
+              product.measurementGuide.description || "Guide vidéo de prise de mesure Dollars Bijoux",
+            contentUrl: product.measurementGuide.videoUrl,
+            thumbnailUrl: product.measurementGuide.thumbnailUrl || product.images[0]?.url,
+            durationSec: product.measurementGuide.durationSec,
+          })}
+        />
+      )}
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Accueil", path: "/" },
@@ -134,8 +209,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         ])}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <nav className="text-xs text-gray-500 mb-6 flex flex-wrap items-center gap-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <nav className="text-xs text-gray-500 mb-5 flex flex-wrap items-center gap-2">
           <Link href="/" className="hover:text-black">
             Accueil
           </Link>
@@ -161,6 +236,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
             stockQty: product.stockQty,
             stockLabel: product.stockLabel,
             isCustomizable: product.isCustomizable,
+            fabricationType: product.fabricationType,
+            productionMinDays: product.productionMinDays,
+            productionMaxDays: product.productionMaxDays,
+            engravingExtraDays: product.engravingExtraDays,
+            videoUrl: product.videoUrl,
+            videoDurationSec: product.videoDurationSec,
+            measurementGuide: product.measurementGuide
+              ? {
+                  title: product.measurementGuide.title,
+                  description: product.measurementGuide.description,
+                  videoUrl: product.measurementGuide.videoUrl,
+                  durationSec: product.measurementGuide.durationSec,
+                }
+              : null,
+            customFields: product.customFields,
             metalColors: product.metalColors,
             availableSizes: product.availableSizes,
             materialOptions: product.materialOptions,
@@ -174,6 +264,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
             velvetBoxFeeXaf: storeConfig.velvetBoxFeeXaf,
             giftBoxFeeXaf: storeConfig.giftBoxFeeXaf,
             whatsappNumber: storeConfig.whatsappNumber,
+            deliveryDefaults: {
+              orderCutoffHour: storeConfig.orderCutoffHour,
+              defaultLaserMinDays: storeConfig.defaultLaserMinDays,
+              defaultLaserMaxDays: storeConfig.defaultLaserMaxDays,
+              defaultPrintMinDays: storeConfig.defaultPrintMinDays,
+              defaultPrintMaxDays: storeConfig.defaultPrintMaxDays,
+              defaultBespokeMinDays: storeConfig.defaultBespokeMinDays,
+              defaultBespokeMaxDays: storeConfig.defaultBespokeMaxDays,
+            },
+            zones: zones.map((z) => ({
+              city: z.city,
+              feeXaf: z.feeXaf,
+              minDays: z.minDays,
+              maxDays: z.maxDays,
+            })),
           }}
         />
 
@@ -186,16 +291,32 @@ export default async function ProductPage({ params }: ProductPageProps) {
             authorCity: r.authorCity,
             rating: r.rating,
             comment: r.comment,
+            photos: r.photos,
+            adminReply: r.adminReply,
+            isVerified: r.isVerified,
             createdAt: r.createdAt.toISOString(),
           }))}
         />
 
         {relatedCards.length > 0 && (
-          <section className="mt-16 pt-12 border-t border-gray-200">
-            <h2 className="font-serif-title text-2xl font-bold text-gray-900 mb-6">
-              Créations similaires
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
+          <section className="mt-12 pt-10 border-t border-gray-200">
+            <div className="flex flex-wrap items-end justify-between gap-2 mb-5">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b58b38]">
+                  COMPLÉTEZ VOTRE STYLE
+                </p>
+                <h2 className="font-serif-title text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">
+                  Nos clients associent aussi
+                </h2>
+              </div>
+              <Link
+                href="/catalogue"
+                className="text-xs font-semibold text-gray-700 hover:text-black transition"
+              >
+                Voir tout le catalogue →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
               {relatedCards.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShieldCheck, Layers, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { CorporateFormClient } from "@/components/store/CorporateFormClient";
+import { CorporateSamplesShowcase } from "@/components/store/CorporateSamplesShowcase";
 import { JsonLd } from "@/components/store/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { getStoreConfig } from "@/lib/settings";
@@ -29,9 +30,13 @@ interface CorporatePageProps {
 
 export default async function CorporatePage({ searchParams }: CorporatePageProps) {
   const params = await searchParams;
-  const [corporateCategories, storeConfig] = await Promise.all([
+  const [corporateCategories, corporateSamples, storeConfig] = await Promise.all([
     prisma.corporateCategory.findMany({
       orderBy: { sortOrder: "asc" },
+    }),
+    prisma.corporateSample.findMany({
+      where: { isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     }),
     getStoreConfig(),
   ]);
@@ -111,6 +116,9 @@ export default async function CorporatePage({ searchParams }: CorporatePageProps
           </div>
         </div>
       </section>
+
+      {/* Paid Samples & Portfolio Showcase */}
+      <CorporateSamplesShowcase samples={corporateSamples} />
 
       {/* 5 Corporate Gammes */}
       <section className="py-12 bg-[#faf8f5] border-b border-gray-200">

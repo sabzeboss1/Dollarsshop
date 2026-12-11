@@ -3,9 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle2, Truck, Phone, ShieldCheck, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  CheckCircle2,
+  Truck,
+  ShieldCheck,
+  Search,
+  Printer,
+  Smartphone,
+  Wallet,
+  Clock,
+} from "lucide-react";
 import { useCartStore } from "@/store/cart";
-import { buildWhatsAppLink, formatXaf } from "@/lib/utils";
+import { formatXaf } from "@/lib/utils";
 import { trackPurchase } from "@/lib/analytics";
 
 interface CreatedOrder {
@@ -16,12 +26,14 @@ interface CreatedOrder {
   subtotalXaf: number;
   deliveryFeeXaf: number;
   totalXaf: number;
+  paymentMethod: string;
   items: {
     id: string;
     productName: string;
     quantity: number;
     unitPriceXaf: number;
     engravingText: string | null;
+    estimatedDeliveryLabel?: string | null;
   }[];
 }
 
@@ -30,22 +42,31 @@ interface DeliveryZoneItem {
   city: string;
   feeXaf: number;
   estimatedDelay: string;
+  minDays: number;
+  maxDays: number;
 }
 
 interface PublicStoreConfig {
   whatsappNumber: string;
   freeShippingThresholdXaf: number;
   defaultDeliveryFeeXaf: number;
+  engravingDepositPercent: number;
+  requireDepositOnEngraving: boolean;
   zones: DeliveryZoneItem[];
 }
 
+const PROFILE_STORAGE_KEY = "dollars-bijoux-customer-profile-v1";
+
 export default function CommandePage() {
+  const router = useRouter();
   const { items, clearCart } = useCartStore();
   const [mounted, setMounted] = useState(false);
   const [storeConfig, setStoreConfig] = useState<PublicStoreConfig>({
     whatsappNumber: "",
     freeShippingThresholdXaf: 40000,
     defaultDeliveryFeeXaf: 2500,
+    engravingDepositPercent: 50,
+    requireDepositOnEngraving: true,
     zones: [],
   });
 
@@ -55,26 +76,52 @@ export default function CommandePage() {
   const [selectedZoneCity, setSelectedZoneCity] = useState("");
   const [customCity, setCustomCity] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [paymentChoice, setPaymentChoice] = useState<"MOBILE_MONEY" | "CASH_ON_DELIVERY">(
+    "MOBILE_MONEY"
+  );
   const [notes, setNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<CreatedOrder | null>(null);
+  const [confirmedEstRange, setConfirmedEstRange] = useState<string | null>(null);
+
+  const hasEngravedItem = items.some((i) => Boolean(i.engravingText?.trim()));
+  const mustPayOnline = storeConfig.requireDepositOnEngraving && hasEngravedItem;
 
   useEffect(() => {
     setMounted(true);
+    // Restore remembered customer info for 1-screen returning checkout
+    try {
+      const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.customerName) setCustomerName(parsed.customerName);
+        if (parsed.customerPhone) setCustomerPhone(parsed.customerPhone);
+        if (parsed.customerEmail) setCustomerEmail(parsed.customerEmail);
+        if (parsed.deliveryAddress) setDeliveryAddress(parsed.deliveryAddress);
+        if (parsed.selectedZoneCity) setSelectedZoneCity(parsed.selectedZoneCity);
+      }
+    } catch {
+      // ignore
+    }
+
     fetch("/api/store-config")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data) {
           setStoreConfig(data);
-          if (data.zones?.length > 0) {
-            setSelectedZoneCity(data.zones[0].city);
-          }
+          setSelectedZoneCity((prev) => prev || data.zones?.[0]?.city || "");
         }
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (mustPayOnline) {
+      setPaymentChoice("MOBILE_MONEY");
+    }
+  }, [mustPayOnline]);
 
   const subtotalXaf = items.reduce(
     (acc, item) => acc + (item.priceXaf + (item.extraFeeXaf || 0)) * item.quantity,
@@ -94,26 +141,29 @@ export default function CommandePage() {
   const deliveryFeeXaf = isFreeShipping ? 0 : baseDeliveryFee;
   const totalXaf = subtotalXaf + deliveryFeeXaf;
 
-  const unconfiguredItems = items.filter(
-    (item) =>
-      item.isCustomizable &&
-      (!item.metalColor?.trim() || !item.sizeSpec?.trim() || !item.materialChoice?.trim())
-  );
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (unconfiguredItems.length > 0) {
-      setError(
-        `Veuillez finaliser la personnalisation de « ${unconfiguredItems[0].name} » (coloration, taille et matière) avant de valider la commande.`
-      );
-      return;
-    }
-
     if (!effectiveCity) {
       setError("Veuillez sélectionner ou saisir votre ville de livraison.");
       return;
+    }
+
+    // Save customer info locally for next express order
+    try {
+      localStorage.setItem(
+        PROFILE_STORAGE_KEY,
+        JSON.stringify({
+          customerName,
+          customerPhone,
+          customerEmail,
+          deliveryAddress,
+          selectedZoneCity,
+        })
+      );
+    } catch {
+      // ignore
     }
 
     setSubmitting(true);
@@ -127,6 +177,7 @@ export default function CommandePage() {
           customerEmail,
           deliveryCity: effectiveCity,
           deliveryAddress,
+          paymentChoice: mustPayOnline ? "MOBILE_MONEY" : paymentChoice,
           notes,
           items: items.map((item) => ({
             productId: item.productId,
@@ -139,6 +190,7 @@ export default function CommandePage() {
             symbolChoice: item.symbolChoice || "",
             boxOption: item.boxOption || "",
             customNotes: item.customNotes || "",
+            customValues: item.customValues || undefined,
           })),
         }),
       });
@@ -149,13 +201,20 @@ export default function CommandePage() {
         return;
       }
 
-      setConfirmedOrder(data.order);
       trackPurchase({
         reference: data.order.reference,
         totalXaf: data.order.totalXaf,
         items: data.order.items,
       });
       clearCart();
+
+      if (data.requiresOnlinePayment) {
+        router.push(`/payer/${encodeURIComponent(data.order.reference)}`);
+        return;
+      }
+
+      setConfirmedOrder(data.order);
+      setConfirmedEstRange(data.estimatedDeliveryRange || null);
     } catch {
       setError("Erreur réseau. Veuillez réessayer.");
     } finally {
@@ -172,48 +231,41 @@ export default function CommandePage() {
   }
 
   if (confirmedOrder) {
-    const waText = [
-      `Bonjour Dollars Bijoux, je viens de passer la commande ${confirmedOrder.reference}.`,
-      `Client : ${confirmedOrder.customerName}`,
-      `Livraison : ${confirmedOrder.deliveryCity} - ${confirmedOrder.deliveryAddress}`,
-      `Total à la livraison : ${formatXaf(confirmedOrder.totalXaf)}`,
-      ...confirmedOrder.items.map(
-        (it) =>
-          `- ${it.quantity}x ${it.productName}${
-            it.engravingText ? ` (Gravure: ${it.engravingText})` : ""
-          }`
-      ),
-    ].join("\n");
-
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-14">
-        <div className="bg-white border border-gray-200 rounded-xl p-8 text-center shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12">
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-5">
+          <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} />
           </div>
-          <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase">
-            COMMANDE ENREGISTRÉE
-          </p>
-          <h1 className="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
-            Merci {confirmedOrder.customerName}
-          </h1>
-          <p className="text-sm text-gray-600 mt-2">
-            Votre commande{" "}
-            <span className="font-bold text-gray-900">{confirmedOrder.reference}</span> a bien été
-            enregistrée en <strong>paiement à la livraison</strong>.
-          </p>
+          <div>
+            <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase">
+              COMMANDE CONFIRMÉE • REÇU CLIENT
+            </p>
+            <h1 className="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
+              Merci {confirmedOrder.customerName}
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-600 mt-2">
+              Votre commande <span className="font-mono font-bold text-gray-900">{confirmedOrder.reference}</span> est enregistrée. Vous n&apos;avez pas besoin d&apos;écrire sur WhatsApp : vous serez notifié par SMS à chaque étape.
+            </p>
+          </div>
 
-          <div className="mt-6 bg-[#faf8f5] border border-gray-200 rounded-xl p-5 text-left text-xs space-y-2">
+          <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 text-left text-xs space-y-2.5">
             <div className="flex justify-between">
               <span className="text-gray-500">Référence</span>
               <span className="font-mono font-bold text-gray-900">{confirmedOrder.reference}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Adresse</span>
-              <span className="font-medium text-gray-900">
+              <span className="text-gray-500">Adresse de livraison</span>
+              <span className="font-medium text-gray-900 text-right">
                 {confirmedOrder.deliveryCity}, {confirmedOrder.deliveryAddress}
               </span>
             </div>
+            {confirmedEstRange && (
+              <div className="flex justify-between">
+                <span className="text-gray-500">Livraison estimée</span>
+                <span className="font-semibold text-[#b58b38]">{confirmedEstRange}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-gray-500">Frais de livraison</span>
               <span className="font-medium text-gray-900">
@@ -222,27 +274,44 @@ export default function CommandePage() {
                   : formatXaf(confirmedOrder.deliveryFeeXaf)}
               </span>
             </div>
+            <div className="border-t border-gray-200 pt-2 space-y-1">
+              {confirmedOrder.items.map((it) => (
+                <div key={it.id} className="flex justify-between text-[11px] text-gray-700">
+                  <span>
+                    {it.quantity}x {it.productName}
+                    {it.engravingText ? ` (Gravure: ${it.engravingText})` : ""}
+                  </span>
+                  <span className="font-mono">{formatXaf(it.unitPriceXaf * it.quantity)}</span>
+                </div>
+              ))}
+            </div>
             <div className="flex justify-between pt-2 border-t border-gray-200">
-              <span className="text-gray-700 font-semibold">Montant à régler au livreur</span>
+              <span className="text-gray-900 font-bold">Total à régler</span>
               <span className="text-sm font-bold text-[#b58b38]">
                 {formatXaf(confirmedOrder.totalXaf)}
               </span>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={buildWhatsAppLink(waText, storeConfig.whatsappNumber)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-black hover:bg-neutral-800 text-white text-xs font-medium px-5 py-3 rounded-lg transition"
+          <div className="flex flex-wrap items-center justify-center gap-2.5 print:hidden">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center justify-center gap-2 bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-5 py-3 rounded-lg transition cursor-pointer"
             >
-              <Phone className="w-4 h-4" strokeWidth={1.75} />
-              <span>Confirmer sur WhatsApp</span>
-            </a>
+              <Printer className="w-4 h-4" strokeWidth={1.75} />
+              <span>Télécharger / Imprimer mon reçu</span>
+            </button>
+            <Link
+              href={`/payer/${encodeURIComponent(confirmedOrder.reference)}`}
+              className="inline-flex items-center justify-center gap-2 bg-[#faf8f5] border border-[#e8d6ad] hover:border-black text-gray-900 text-xs font-semibold px-4 py-3 rounded-lg transition"
+            >
+              <Smartphone className="w-4 h-4 text-[#b58b38]" />
+              <span>Payer par Mobile Money</span>
+            </Link>
             <Link
               href={`/suivi?ref=${encodeURIComponent(confirmedOrder.reference)}`}
-              className="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-black text-gray-900 text-xs font-medium px-5 py-3 rounded-lg transition"
+              className="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-black text-gray-900 text-xs font-medium px-4 py-3 rounded-lg transition"
             >
               <Search className="w-4 h-4" strokeWidth={1.75} />
               <span>Suivre ma commande</span>
@@ -276,20 +345,20 @@ export default function CommandePage() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-      <div className="mb-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="mb-6">
         <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1">
-          FINALISATION • PAIEMENT À LA LIVRAISON
+          COMMANDE EXPRESS • 1 ÉCRAN SANS COMPTE
         </p>
-        <h1 className="font-serif-title text-3xl font-bold text-gray-900">
-          Informations de livraison
+        <h1 className="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">
+          Livraison &amp; Règlement
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6 sm:p-8 space-y-5"
+          className="lg:col-span-2 bg-white border border-gray-200 rounded-2xl p-5 sm:p-7 space-y-5"
         >
           {error && (
             <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
@@ -314,14 +383,14 @@ export default function CommandePage() {
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Téléphone / WhatsApp *
+                Téléphone (SMS de suivi) *
               </label>
               <input
                 type="tel"
                 required
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="Ex. +237 6XX XX XX XX"
+                placeholder="Ex. 699 00 00 00"
                 className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
               />
             </div>
@@ -330,36 +399,116 @@ export default function CommandePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Ville / Zone de livraison *
+                Ville de livraison *
               </label>
-              {storeConfig.zones.length > 0 ? (
-                <select
-                  value={selectedZoneCity}
-                  onChange={(e) => setSelectedZoneCity(e.target.value)}
-                  className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-black"
-                >
-                  {storeConfig.zones.map((z) => (
-                    <option key={z.id} value={z.city}>
-                      {z.city} — {isFreeShipping ? "Offerte" : formatXaf(z.feeXaf)} ({z.estimatedDelay})
-                    </option>
-                  ))}
-                  <option value="__OTHER__">Autre ville...</option>
-                </select>
-              ) : (
+              <select
+                value={selectedZoneCity}
+                onChange={(e) => setSelectedZoneCity(e.target.value)}
+                className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-black"
+              >
+                {storeConfig.zones.map((z) => (
+                  <option key={z.id} value={z.city}>
+                    {z.city} — {formatXaf(z.feeXaf)} ({z.minDays}-{z.maxDays} j)
+                  </option>
+                ))}
+                <option value="__OTHER__">Autre ville / Expédition régionale</option>
+              </select>
+              {selectedZoneCity === "__OTHER__" && (
                 <input
                   type="text"
                   required
                   value={customCity}
                   onChange={(e) => setCustomCity(e.target.value)}
-                  placeholder="Ex. Douala, Yaoundé..."
-                  className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                  placeholder="Précisez votre ville"
+                  className="mt-2 w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
                 />
               )}
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Adresse e-mail (reçu &amp; suivi)
+                Quartier / Repère de livraison *
+              </label>
+              <input
+                type="text"
+                required
+                value={deliveryAddress}
+                onChange={(e) => setDeliveryAddress(e.target.value)}
+                placeholder="Ex. Bonapriso, Rue Toyota..."
+                className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+              />
+            </div>
+          </div>
+
+          {/* Payment Method Selection */}
+          <div className="pt-2 border-t border-gray-100 space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
+              Mode de règlement
+            </p>
+            {mustPayOnline && (
+              <p className="text-[11px] text-[#9b7424] bg-[#fcf6e8] border border-[#e8d6ad] rounded-lg px-3 py-2">
+                Votre panier contient une pièce gravée sur mesure : un acompte Mobile Money (
+                {storeConfig.engravingDepositPercent}%) sécurise la mise en gravure atelier.
+              </p>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setPaymentChoice("MOBILE_MONEY")}
+                className={`p-4 rounded-xl border text-left transition cursor-pointer ${
+                  paymentChoice === "MOBILE_MONEY"
+                    ? "bg-[#141414] text-white border-[#141414]"
+                    : "bg-[#faf8f5] text-gray-900 border-gray-200 hover:border-black"
+                }`}
+              >
+                <Smartphone
+                  className={`w-4 h-4 mb-1.5 ${
+                    paymentChoice === "MOBILE_MONEY" ? "text-[#d7aa52]" : "text-[#b58b38]"
+                  }`}
+                />
+                <p className="text-xs font-bold">Orange Money / MTN MoMo</p>
+                <p
+                  className={`text-[11px] mt-0.5 ${
+                    paymentChoice === "MOBILE_MONEY" ? "text-neutral-300" : "text-gray-500"
+                  }`}
+                >
+                  Traitement prioritaire • Code marchand + ID transaction
+                </p>
+              </button>
+
+              <button
+                type="button"
+                disabled={mustPayOnline}
+                onClick={() => setPaymentChoice("CASH_ON_DELIVERY")}
+                className={`p-4 rounded-xl border text-left transition ${
+                  mustPayOnline
+                    ? "opacity-40 cursor-not-allowed bg-gray-50 border-gray-200"
+                    : paymentChoice === "CASH_ON_DELIVERY"
+                    ? "bg-[#141414] text-white border-[#141414] cursor-pointer"
+                    : "bg-[#faf8f5] text-gray-900 border-gray-200 hover:border-black cursor-pointer"
+                }`}
+              >
+                <Wallet
+                  className={`w-4 h-4 mb-1.5 ${
+                    paymentChoice === "CASH_ON_DELIVERY" ? "text-[#d7aa52]" : "text-[#b58b38]"
+                  }`}
+                />
+                <p className="text-xs font-bold">Paiement à la livraison</p>
+                <p
+                  className={`text-[11px] mt-0.5 ${
+                    paymentChoice === "CASH_ON_DELIVERY" ? "text-neutral-300" : "text-gray-500"
+                  }`}
+                >
+                  Espèces ou Mobile Money à la remise du colis
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                E-mail (optionnel — reçu)
               </label>
               <input
                 type="email"
@@ -369,158 +518,106 @@ export default function CommandePage() {
                 className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
               />
             </div>
-          </div>
-
-          {selectedZoneCity === "__OTHER__" && (
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Précisez votre ville *
+                Instruction livreur (optionnel)
               </label>
               <input
                 type="text"
-                required
-                value={customCity}
-                onChange={(e) => setCustomCity(e.target.value)}
-                placeholder="Nom de votre ville"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Ex. Appeler 15 min avant..."
                 className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
               />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Quartier, repère ou adresse précise *
-            </label>
-            <input
-              type="text"
-              required
-              value={deliveryAddress}
-              onChange={(e) => setDeliveryAddress(e.target.value)}
-              placeholder="Ex. Bonapriso, rue des Palmiers, près de..."
-              className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Instructions complémentaires (optionnel)
-            </label>
-            <textarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Créneau de livraison souhaité, précisions d'accès..."
-              className="w-full text-sm px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
-            />
-          </div>
-
-          <div className="bg-[#faf8f5] border border-[#e8d6ad] rounded-xl p-4 flex items-start gap-3">
-            <Truck className="w-5 h-5 text-[#b58b38] shrink-0 mt-0.5" strokeWidth={1.75} />
-            <div>
-              <p className="text-xs font-bold text-gray-900">
-                Mode de règlement : Paiement à la livraison
-              </p>
-              <p className="text-xs text-gray-600 mt-0.5">
-                Aucun paiement en ligne requis. Le règlement en FCFA s&apos;effectue à réception.
-              </p>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-black hover:bg-neutral-800 text-white text-sm font-medium py-3.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] bg-black hover:bg-neutral-800 disabled:opacity-50 text-white text-sm font-semibold py-3.5 rounded-xl transition cursor-pointer"
           >
             {submitting
-              ? "Validation en cours..."
-              : `Confirmer la commande (${formatXaf(totalXaf)})`}
+              ? "Enregistrement..."
+              : paymentChoice === "MOBILE_MONEY" || mustPayOnline
+              ? `Continuer vers le paiement Mobile Money (${formatXaf(totalXaf)})`
+              : `Confirmer ma commande (${formatXaf(totalXaf)})`}
           </button>
         </form>
 
-        <aside className="bg-[#faf8f5] border border-gray-200 rounded-xl p-6 h-fit space-y-4">
-          <h2 className="font-serif-title text-lg font-bold text-gray-900">Votre sélection</h2>
+        {/* Order Summary */}
+        <aside className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4 h-fit">
+          <h2 className="font-serif-title text-lg font-bold text-gray-900">
+            Récapitulatif ({items.length})
+          </h2>
 
-          {storeConfig.freeShippingThresholdXaf > 0 && (
-            <div className="bg-white border border-gray-200 rounded-lg p-3 text-[11px]">
-              {isFreeShipping ? (
-                <p className="font-semibold text-emerald-700">
-                  Félicitations ! La livraison est offerte sur cette commande.
-                </p>
-              ) : (
-                <p className="text-gray-600">
-                  Plus que <strong className="text-gray-900">{formatXaf(remainingForFreeShipping)}</strong>{" "}
-                  pour bénéficier de la <strong>livraison offerte</strong>.
-                </p>
-              )}
-            </div>
-          )}
-
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-gray-100 text-xs">
             {items.map((item) => (
               <li key={item.key} className="py-3 flex gap-3">
-                <div className="w-14 h-14 bg-white border border-gray-200 rounded overflow-hidden shrink-0">
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.name}
-                    width={56}
-                    height={56}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex-1 min-w-0 text-xs">
-                  <p className="font-semibold text-gray-900 line-clamp-1">{item.name}</p>
-                  <p className="text-gray-500">Qté : {item.quantity}</p>
-                  {item.metalColor && (
-                    <p className="text-gray-600 truncate">
-                      {item.metalColor} • {item.sizeSpec} • {item.materialChoice}
-                    </p>
-                  )}
-                  {item.engravingText && (
-                    <p className="text-[#9b7424] truncate">Gravure : {item.engravingText}</p>
-                  )}
-                  {item.extraFeeXaf ? (
-                    <p className="text-[11px] text-gray-500">
-                      Option écrin : +{formatXaf(item.extraFeeXaf)}
-                    </p>
-                  ) : null}
-                  {item.isCustomizable &&
-                    (!item.metalColor || !item.sizeSpec || !item.materialChoice) && (
-                      <Link
-                        href={`/bijoux/${item.slug}#personnalisation`}
-                        className="inline-block mt-1 text-[11px] font-semibold text-red-600 underline"
-                      >
-                        Personnalisation incomplète — Configurer →
-                      </Link>
-                    )}
-                  <p className="font-bold text-[#b58b38] mt-0.5">
-                    {formatXaf((item.priceXaf + (item.extraFeeXaf || 0)) * item.quantity)}
+                <Image
+                  src={item.imageUrl}
+                  alt={item.name}
+                  width={52}
+                  height={52}
+                  className="w-13 h-13 rounded-lg object-cover bg-gray-50 border border-gray-200 shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-gray-900 truncate">{item.name}</p>
+                  <p className="text-[11px] text-gray-500">
+                    Qté {item.quantity}
+                    {item.metalColor ? ` • ${item.metalColor.split(" (+")[0]}` : ""}
+                    {item.sizeSpec ? ` • ${item.sizeSpec}` : ""}
                   </p>
+                  {item.engravingText && (
+                    <p className="text-[11px] text-[#b58b38] font-medium">
+                      Gravure : « {item.engravingText} »
+                    </p>
+                  )}
+                  {item.estimatedDeliveryLabel && (
+                    <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                      <Clock className="w-3 h-3 text-[#b58b38]" />
+                      {item.estimatedDeliveryLabel}
+                    </p>
+                  )}
                 </div>
+                <span className="font-bold text-gray-900 shrink-0">
+                  {formatXaf((item.priceXaf + (item.extraFeeXaf || 0)) * item.quantity)}
+                </span>
               </li>
             ))}
           </ul>
 
-          <div className="pt-3 border-t border-gray-200 space-y-1.5 text-xs">
+          <div className="border-t border-gray-200 pt-3 space-y-2 text-xs">
             <div className="flex justify-between text-gray-600">
-              <span>Sous-total bijoux</span>
-              <span className="font-medium text-gray-900">{formatXaf(subtotalXaf)}</span>
+              <span>Sous-total</span>
+              <span className="font-semibold text-gray-900">{formatXaf(subtotalXaf)}</span>
             </div>
             <div className="flex justify-between text-gray-600">
               <span>Livraison ({effectiveCity || "Standard"})</span>
-              <span className={`font-medium ${isFreeShipping ? "text-emerald-700" : "text-gray-900"}`}>
-                {isFreeShipping ? "Offerte" : formatXaf(deliveryFeeXaf)}
+              <span className="font-semibold text-gray-900">
+                {deliveryFeeXaf === 0 ? "Offerte" : formatXaf(deliveryFeeXaf)}
               </span>
+            </div>
+            {remainingForFreeShipping > 0 && storeConfig.freeShippingThresholdXaf > 0 && (
+              <p className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                Plus que {formatXaf(remainingForFreeShipping)} pour la livraison offerte !
+              </p>
+            )}
+            <div className="flex justify-between pt-2 border-t border-gray-200 text-sm font-bold text-gray-900">
+              <span>Total</span>
+              <span className="text-[#b58b38]">{formatXaf(totalXaf)}</span>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-gray-200 flex justify-between items-baseline">
-            <span className="text-sm font-semibold text-gray-900">Total à la livraison</span>
-            <span className="text-lg font-bold text-[#b58b38]">{formatXaf(totalXaf)}</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-[11px] text-gray-500 pt-1">
-            <ShieldCheck className="w-4 h-4 text-[#c59a3f] shrink-0" strokeWidth={1.75} />
-            <span>Contrôle qualité atelier avant expédition.</span>
+          <div className="pt-2 space-y-1.5 text-[11px] text-gray-500">
+            <p className="flex items-center gap-1.5">
+              <Truck className="w-3.5 h-3.5 text-[#c59a3f]" />
+              <span>Suivi en direct par SMS sans attente</span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#c59a3f]" />
+              <span>Qualité atelier contrôlée avant expédition</span>
+            </p>
           </div>
         </aside>
       </div>

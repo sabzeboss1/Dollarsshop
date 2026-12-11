@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getAdminSession } from "@/lib/auth";
 import { adminProductSchema } from "@/lib/validators";
 import { slugify } from "@/lib/utils";
+import { DomainError } from "@/server/core/errors";
+import { requireAdminPermission } from "@/server/core/rbac";
+import { triggerRestockAlertsForProduct } from "@/server/modules/notifications/sms.service";
 
 function revalidateAll(slug?: string) {
   revalidatePath("/");
@@ -16,11 +18,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const session = await getAdminSession();
-  if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-
-  const { id } = await context.params;
   try {
+    await requireAdminPermission("CATALOG_MANAGE");
+    const { id } = await context.params;
     const body = await request.json();
 
     if (Object.keys(body).length === 1 && typeof body.isPublished === "boolean") {
@@ -40,11 +40,17 @@ export async function PATCH(
       );
     }
 
+    const previous = await prisma.product.findUnique({
+      where: { id },
+      select: { stockQty: true },
+    });
+
     const d = parsed.data;
     const cleanSlug = slugify(d.slug || d.name);
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.productImage.deleteMany({ where: { productId: id } });
+      await tx.productCustomField.deleteMany({ where: { productId: id } });
       return tx.product.update({
         where: { id },
         data: {
@@ -62,6 +68,14 @@ export async function PATCH(
           isFeatured: d.isFeatured,
           isCustomizable: d.isCustomizable,
           isPublished: d.isPublished,
+          fabricationType: d.fabricationType,
+          productionMinDays: d.productionMinDays,
+          productionMaxDays: d.productionMaxDays,
+          engravingExtraDays: d.engravingExtraDays,
+          videoUrl: d.videoUrl || null,
+          videoThumbnailUrl: d.videoThumbnailUrl || null,
+          videoDurationSec: d.videoDurationSec || null,
+          measurementGuideId: d.measurementGuideId || null,
           metalColors: d.metalColors,
           availableSizes: d.availableSizes,
           materialOptions: d.materialOptions,
@@ -76,14 +90,35 @@ export async function PATCH(
               sortOrder: idx,
             })),
           },
+          customFields: {
+            create: (d.customFields || []).map((cf, idx) => ({
+              label: cf.label,
+              fieldType: cf.fieldType,
+              required: cf.required,
+              maxLength: cf.maxLength || null,
+              options: cf.options || [],
+              extraFeeXaf: cf.extraFeeXaf || 0,
+              extraDays: cf.extraDays || 0,
+              helperText: cf.helperText || null,
+              sortOrder: idx,
+            })),
+          },
         },
-        include: { images: true },
+        include: { images: true, customFields: true },
       });
     });
 
+    let restockNotified = 0;
+    if ((previous?.stockQty ?? 0) === 0 && d.stockQty > 0) {
+      restockNotified = await triggerRestockAlertsForProduct(id);
+    }
+
     revalidateAll(updated.slug);
-    return NextResponse.json({ product: updated });
+    return NextResponse.json({ product: updated, restockNotified });
   } catch (err: unknown) {
+    if (err instanceof DomainError) {
+      return NextResponse.json({ error: err.message }, { status: err.statusCode });
+    }
     const message =
       err instanceof Error && err.message.includes("Unique constraint")
         ? "Ce slug ou ce code SKU est déjà utilisé."
@@ -96,15 +131,16 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const session = await getAdminSession();
-  if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-
-  const { id } = await context.params;
   try {
+    await requireAdminPermission("CATALOG_MANAGE");
+    const { id } = await context.params;
     const deleted = await prisma.product.delete({ where: { id } });
     revalidateAll(deleted.slug);
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    if (err instanceof DomainError) {
+      return NextResponse.json({ error: err.message }, { status: err.statusCode });
+    }
     return NextResponse.json(
       { error: "Ce bijou est lié à une commande existante : dépubliez-le plutôt que le supprimer." },
       { status: 400 }

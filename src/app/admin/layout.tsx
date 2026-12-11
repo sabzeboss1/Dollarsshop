@@ -20,14 +20,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return <div className="min-h-screen bg-[#f5f4f1]">{children}</div>;
   }
 
-  const [pendingOrders, pendingProfessionOrders, pendingQuotes, pendingReviews, publishedProducts] =
-    await Promise.all([
-      prisma.order.count({ where: { status: "NOUVEAU" } }),
-      prisma.professionOrder.count({ where: { status: "NOUVEAU" } }),
-      prisma.quoteRequest.count({ where: { status: "NOUVEAU" } }),
-      prisma.review.count({ where: { isApproved: false } }),
-      prisma.product.count({ where: { isPublished: true } }),
-    ]);
+  const [
+    pendingOrders,
+    pendingPayments,
+    pendingSms,
+    pendingProfessionOrders,
+    pendingQuotes,
+    pendingReviews,
+    publishedProducts,
+  ] = await Promise.all([
+    prisma.order.count({ where: { status: "NOUVEAU" } }),
+    prisma.payment.count({ where: { status: "EN_VERIFICATION" } }),
+    prisma.smsMessage.count({ where: { status: "EN_ATTENTE" } }),
+    prisma.professionOrder.count({ where: { status: "NOUVEAU" } }),
+    prisma.quoteRequest.count({ where: { status: "NOUVEAU" } }),
+    prisma.review.count({ where: { isApproved: false } }),
+    prisma.product.count({ where: { isPublished: true } }),
+  ]);
 
   return (
     <div className="min-h-screen bg-[#f5f4f1] print:bg-white flex flex-col lg:flex-row">
@@ -36,6 +45,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         userEmail={session.email}
         userRole={session.role}
         pendingOrders={pendingOrders}
+        pendingPayments={pendingPayments}
+        pendingSms={pendingSms}
         pendingProfessionOrders={pendingProfessionOrders}
         pendingQuotes={pendingQuotes}
         pendingReviews={pendingReviews}

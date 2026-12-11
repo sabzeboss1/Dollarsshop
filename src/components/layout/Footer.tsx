@@ -1,46 +1,171 @@
 import Link from "next/link";
+import { MapPin, Phone, Clock, Facebook, Instagram, MessageCircle } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 
 export function Footer({ logoUrl = "/images/logo.png" }: { logoUrl?: string }) {
   const year = new Date().getFullYear();
+
   return (
     <footer
-      className="bg-black text-white pt-7 pb-5 sm:pt-10 sm:pb-6 border-t border-neutral-900 mt-auto"
+      className="bg-black text-white pt-10 pb-6 sm:pt-14 sm:pb-8 border-t border-neutral-900 mt-auto"
       data-purpose="site-footer"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 pb-6 sm:pb-8 border-b border-neutral-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Brand & Navigation Strip */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-8 border-b border-neutral-800">
           <Link href="/" className="flex items-center gap-2">
             <BrandLogo className="h-8 sm:h-9 w-auto" height={34} src={logoUrl} />
           </Link>
 
           <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-6 text-xs text-neutral-300">
-            <Link className="hover:text-white transition" href="/">
+            <Link className="hover:text-[#d7aa52] transition" href="/">
               Accueil
             </Link>
-            <Link className="hover:text-white transition" href="/catalogue">
+            <Link className="hover:text-[#d7aa52] transition" href="/catalogue">
               Catalogue
             </Link>
-            <Link className="hover:text-white transition" href="/corporate">
+            <Link className="hover:text-[#d7aa52] transition" href="/corporate">
               Espace Corporate
             </Link>
-            <Link className="hover:text-white transition" href="/guides">
+            <Link className="hover:text-[#d7aa52] transition" href="/guides">
               Guides &amp; Tailles
             </Link>
-            <Link className="hover:text-white transition" href="/suivi">
+            <Link className="hover:text-[#d7aa52] transition" href="/faq">
+              FAQ &amp; Aide
+            </Link>
+            <Link className="hover:text-[#d7aa52] transition" href="/suivi">
               Suivi commande
             </Link>
-            <Link className="hover:text-white transition" href="/a-propos">
-              À propos
-            </Link>
-            <Link className="hover:text-white transition" href="/contact">
+            <Link className="hover:text-[#d7aa52] transition" href="/contact">
               Contact
             </Link>
           </nav>
         </div>
 
+        {/* 4-Column Store Info Grid (Boutiques, Contact, Horaires, Suivez-nous) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-8 sm:py-10 border-b border-neutral-800">
+          {/* Col 1: Nos Boutiques */}
+          <div className="space-y-3">
+            <h3 className="font-serif-title text-base font-bold text-white">Nos Boutiques</h3>
+            <div className="space-y-2.5">
+              <div className="bg-[#0d0d0d] border border-neutral-800 rounded-xl p-3.5 space-y-1">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#d7aa52]">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  <span>YAOUNDÉ :</span>
+                </p>
+                <p className="text-xs text-neutral-300 leading-relaxed pl-5">
+                  Carrefour intendance – avenue Kennedy, montée Camer-co, immeuble Double-T Créative
+                </p>
+              </div>
+
+              <div className="bg-[#0d0d0d] border border-neutral-800 rounded-xl p-3.5 space-y-1">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#d7aa52]">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  <span>DOUALA :</span>
+                </p>
+                <p className="text-xs text-neutral-300 leading-relaxed pl-5">
+                  Akwa, carrefour équipement (Prêt à porter BELLE ET RONDE), 3ème étage
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Col 2: Contact */}
+          <div className="space-y-3">
+            <h3 className="font-serif-title text-base font-bold text-white">Contact</h3>
+            <div className="space-y-2.5">
+              <div className="bg-[#0d0d0d] border border-neutral-800 rounded-xl p-3.5 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#d7aa52]">
+                  WHATSAPP &amp; APPELS :
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-200 font-mono">
+                  <Phone className="w-3.5 h-3.5 text-neutral-400 shrink-0" strokeWidth={1.75} />
+                  <a href="tel:+237694577671" className="hover:text-[#d7aa52] transition">
+                    694577671
+                  </a>
+                  <span className="text-neutral-600">-</span>
+                  <a href="tel:+237675429470" className="hover:text-[#d7aa52] transition">
+                    675429470
+                  </a>
+                </div>
+              </div>
+
+              <div className="bg-[#0d0d0d] border border-neutral-800 rounded-xl p-3.5 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#d7aa52]">
+                  APPELS &amp; WHATSAPP :
+                </p>
+                <div className="flex items-center gap-1.5 text-xs text-neutral-200 font-mono">
+                  <Phone className="w-3.5 h-3.5 text-neutral-400 shrink-0" strokeWidth={1.75} />
+                  <a href="tel:+237698637347" className="hover:text-[#d7aa52] transition">
+                    698637347
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Col 3: Horaires */}
+          <div className="space-y-3">
+            <h3 className="font-serif-title text-base font-bold text-white">Horaires</h3>
+            <div className="bg-[#0d0d0d] border border-neutral-800 rounded-xl p-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-800/80">
+                <span className="text-neutral-300 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#d7aa52]" strokeWidth={1.75} />
+                  Lun - Ven
+                </span>
+                <span className="font-semibold text-[#d7aa52]">9h00 - 17h00</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-300 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#d7aa52]" strokeWidth={1.75} />
+                  Samedi
+                </span>
+                <span className="font-semibold text-[#d7aa52]">9h00 - 16h00</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Col 4: Suivez-nous */}
+          <div className="space-y-3">
+            <h3 className="font-serif-title text-base font-bold text-white">Suivez-nous</h3>
+            <div className="bg-[#0d0d0d] border border-neutral-800 rounded-xl p-5 flex flex-col items-center justify-center text-center space-y-3">
+              <div className="flex items-center justify-center gap-3">
+                <a
+                  href="https://www.facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook Dollars Bijoux"
+                  className="w-9 h-9 rounded-lg bg-neutral-900 border border-neutral-700 hover:border-[#d7aa52] text-white hover:text-[#d7aa52] flex items-center justify-center transition"
+                >
+                  <Facebook className="w-4 h-4" strokeWidth={1.75} />
+                </a>
+                <a
+                  href="https://www.instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram Dollars Bijoux"
+                  className="w-9 h-9 rounded-lg bg-neutral-900 border border-neutral-700 hover:border-[#d7aa52] text-white hover:text-[#d7aa52] flex items-center justify-center transition"
+                >
+                  <Instagram className="w-4 h-4" strokeWidth={1.75} />
+                </a>
+                <a
+                  href="https://wa.me/237694577671"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp Dollars Bijoux"
+                  className="w-9 h-9 rounded-lg bg-neutral-900 border border-neutral-700 hover:border-[#d7aa52] text-white hover:text-[#d7aa52] flex items-center justify-center transition"
+                >
+                  <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
+                </a>
+              </div>
+              <p className="text-xs text-neutral-400">Découvrez nos dernières créations</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Copyright & Legal */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-3">
-          <p>© {year} Dollars Bijoux - DB Industrie. Tous droits réservés.</p>
+          <p>© {year} Dollars Bijoux - DB Industrie. Créé avec passion.</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link className="hover:text-neutral-300 transition" href="/mentions-legales">
               Mentions légales
