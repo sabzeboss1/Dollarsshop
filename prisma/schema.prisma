@@ -637,3 +637,19 @@ model ProofApproval {
 
   @@index([targetReference, version])
 }
+
+model ContactMessage {
+  id         String   @id @default(cuid())
+  subject    String   @default("CONTACT") // "CONTACT" | "PROPOSER_METIER" | ...
+  name       String
+  whatsapp   String
+  city       String?
+  message    String   @db.Text
+  photoUrl   String?
+  status     String   @default("NOUVEAU") // "NOUVEAU" | "LU" | "TRAITE"
+  adminNotes String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+}

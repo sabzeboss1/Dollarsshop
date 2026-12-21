@@ -19,6 +19,7 @@ import {
   Settings,
   ExternalLink,
   LogOut,
+  Mail,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -31,6 +32,7 @@ interface AdminSidebarProps {
   pendingProfessionOrders: number;
   pendingQuotes: number;
   pendingReviews: number;
+  pendingMessages?: number;
 }
 
 export function AdminSidebar({
@@ -43,6 +45,7 @@ export function AdminSidebar({
   pendingProfessionOrders,
   pendingQuotes,
   pendingReviews,
+  pendingMessages = 0,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -116,6 +119,13 @@ export function AdminSidebar({
           icon: MessageSquareText,
           exact: false,
           badge: pendingReviews,
+        },
+        {
+          href: "/admin/messages",
+          label: "Messages Contact",
+          icon: Mail,
+          exact: false,
+          badge: pendingMessages,
         },
       ],
     },

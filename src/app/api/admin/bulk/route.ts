@@ -17,6 +17,7 @@ const bulkSchema = z.object({
     "professionOrders",
     "smsMessages",
     "payments",
+    "contactMessages",
   ]),
   ids: z.array(z.string().min(1)).min(1, "Sélectionnez au moins un élément.").max(200),
 });
@@ -32,6 +33,7 @@ const PERMISSION_MAP: Record<z.infer<typeof bulkSchema>["entity"], AdminPermissi
   professionOrders: "ORDERS_MANAGE",
   smsMessages: "ORDERS_MANAGE",
   payments: "PAYMENTS_VERIFY",
+  contactMessages: "ORDERS_MANAGE",
 };
 
 export async function POST(request: NextRequest) {
@@ -139,6 +141,14 @@ export async function POST(request: NextRequest) {
         const res = await prisma.payment.deleteMany({ where: { id: { in: ids } } });
         deletedCount = res.count;
         revalidatePath("/admin/paiements");
+        revalidatePath("/admin");
+        break;
+      }
+
+      case "contactMessages": {
+        const res = await prisma.contactMessage.deleteMany({ where: { id: { in: ids } } });
+        deletedCount = res.count;
+        revalidatePath("/admin/messages");
         revalidatePath("/admin");
         break;
       }

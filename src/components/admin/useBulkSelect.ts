@@ -13,7 +13,8 @@ export type BulkEntity =
   | "quotes"
   | "professionOrders"
   | "smsMessages"
-  | "payments";
+  | "payments"
+  | "contactMessages";
 
 export function useBulkSelect(entity: BulkEntity, visibleIds: string[], itemLabel = "élément") {
   const router = useRouter();

@@ -21,6 +21,7 @@ export function ContactFormClient({ whatsappNumber, initialSubject }: ContactFor
   const [photoUrl, setPhotoUrl] = useState("");
   const [photoName, setPhotoName] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,14 +48,39 @@ export function ContactFormClient({ whatsappNumber, initialSubject }: ContactFor
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (name.trim().length < 2 || whatsapp.trim().length < 6 || message.trim().length < 5) {
       setError("Veuillez remplir votre nom, votre numéro WhatsApp et votre message.");
       return;
     }
-    setSubmitted(true);
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subject: initialSubject === "proposer-mon-metier" ? "PROPOSER_METIER" : "CONTACT",
+          name,
+          whatsapp,
+          city,
+          message,
+          photoUrl,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Impossible d'envoyer votre message.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError("Erreur réseau. Veuillez réessayer.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -197,10 +223,10 @@ export function ContactFormClient({ whatsappNumber, initialSubject }: ContactFor
       <div className="pt-2">
         <button
           type="submit"
-          disabled={uploading}
+          disabled={uploading || submitting}
           className="w-full sm:w-auto bg-black hover:bg-neutral-800 text-white text-sm font-semibold px-8 py-3 rounded-lg transition disabled:opacity-50 cursor-pointer"
         >
-          Envoyer
+          {submitting ? "Envoi..." : "Envoyer"}
         </button>
       </div>
     </form>

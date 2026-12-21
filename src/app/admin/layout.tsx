@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     pendingProfessionOrders,
     pendingQuotes,
     pendingReviews,
+    pendingMessages,
     publishedProducts,
   ] = await Promise.all([
     prisma.order.count({ where: { status: "NOUVEAU" } }),
@@ -35,6 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     prisma.professionOrder.count({ where: { status: "NOUVEAU" } }),
     prisma.quoteRequest.count({ where: { status: "NOUVEAU" } }),
     prisma.review.count({ where: { isApproved: false } }),
+    prisma.contactMessage.count({ where: { status: "NOUVEAU" } }),
     prisma.product.count({ where: { isPublished: true } }),
   ]);
 
@@ -50,6 +52,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         pendingProfessionOrders={pendingProfessionOrders}
         pendingQuotes={pendingQuotes}
         pendingReviews={pendingReviews}
+        pendingMessages={pendingMessages}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
