@@ -20,7 +20,7 @@ import {
   ChevronDown,
   Clock,
 } from "lucide-react";
-import { formatXaf } from "@/lib/utils";
+import { formatXaf, buildWhatsAppLink } from "@/lib/utils";
 import { computeFullCustomizationExtraFee, formatOptionDisplay } from "@/lib/pricing";
 import { trackAddToCart, trackViewItem } from "@/lib/analytics";
 import { PRODUCT_QUICK_FAQ } from "@/lib/faq";
@@ -119,6 +119,7 @@ export function ProductDetailClient({
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [measureVideoOpen, setMeasureVideoOpen] = useState(false);
   const [productVideoOpen, setProductVideoOpen] = useState(false);
+  const [addedBanner, setAddedBanner] = useState(false);
   const [engravingOpen, setEngravingOpen] = useState(product.customFields.length > 0);
   const [uploadingFieldId, setUploadingFieldId] = useState<string | null>(null);
 
@@ -298,6 +299,8 @@ export function ProductDetailClient({
     if (redirectToCheckout) {
       router.push("/commande");
     } else {
+      setAddedBanner(true);
+      setTimeout(() => setAddedBanner(false), 3500);
       openDrawer();
     }
   };
@@ -413,7 +416,9 @@ export function ProductDetailClient({
             ) : isInStock ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                {product.stockLabel}
+                {product.fabricationType === "PRET_A_EXPEDIER"
+                  ? "En stock"
+                  : "Fabriqué à la commande"}
               </span>
             ) : (
               <span className="inline-flex items-center text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded">
@@ -488,7 +493,7 @@ export function ProductDetailClient({
                   {/* Metal Color pills */}
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
-                      Coloration : <span className="text-gray-900">{selection.metalColor}</span>
+                      Argenté ou doré ? <span className="text-gray-900">{selection.metalColor}</span>
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {colorsList.map((color) => {
@@ -536,7 +541,7 @@ export function ProductDetailClient({
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-600 hover:text-black cursor-pointer"
                         >
                           <Ruler className="w-3.5 h-3.5" />
-                          <span>Guide des tailles</span>
+                          <span>Je ne connais pas ma taille</span>
                         </button>
                       </div>
                     </div>
@@ -610,7 +615,7 @@ export function ProductDetailClient({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           <label className="block">
                             <span className="text-[11px] font-semibold text-gray-700">
-                              Texte à graver (optionnel, +{product.engravingExtraDays} j)
+                              Écrivez le texte exactement comme vous le voulez. Vérifiez l&rsquo;orthographe et les accents.
                             </span>
                             <input
                               type="text"
@@ -784,6 +789,22 @@ export function ProductDetailClient({
                             </option>
                           </select>
                         </label>
+
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-gray-700">
+                            C&rsquo;est un cadeau ? Ajoutez un petit mot, nous le glissons avec le bijou (à confirmer).
+                          </span>
+                          <input
+                            type="text"
+                            maxLength={140}
+                            value={selection.customNotes}
+                            onChange={(e) =>
+                              setSelection((s) => ({ ...s, customNotes: e.target.value }))
+                            }
+                            placeholder="Votre petit mot cadeau (facultatif)"
+                            className="mt-1 w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                          />
+                        </label>
                       </div>
                     )}
                   </div>
@@ -821,6 +842,13 @@ export function ProductDetailClient({
                 </div>
               )}
 
+              {addedBanner && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
+                  <Check className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>C&rsquo;est dans votre panier.</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -834,9 +862,22 @@ export function ProductDetailClient({
                   onClick={() => pushToCart(true)}
                   className="w-full min-h-[46px] bg-black hover:bg-neutral-800 text-white text-sm font-semibold py-3 rounded-lg transition cursor-pointer"
                 >
-                  Commander maintenant
+                  Commander
                 </button>
               </div>
+
+              <a
+                href={buildWhatsAppLink(
+                  `Bonjour Dollars Bijoux, je souhaite commander : ${product.name}, ${selection.metalColor}, taille ${selection.sizeSpec}, texte à graver : ${
+                    selection.engravingText.trim() || "sans gravure"
+                  }. Je suis à ${selectedCity}.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 border border-[#d7aa52] bg-[#faf8f5] hover:bg-[#f3ebd8] text-gray-900 text-xs sm:text-sm font-semibold py-2.5 rounded-lg transition"
+              >
+                <span>Commander sur WhatsApp</span>
+              </a>
             </div>
           )}
 

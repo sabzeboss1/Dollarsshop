@@ -43,8 +43,7 @@ export function ProfessionCard({ profession }: { profession: ProfessionCardData 
             href={`/metiers/${profession.slug}`}
             className="text-[11px] sm:text-xs font-semibold text-gray-900 group-hover:text-[#b58b38] inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
           >
-            <span className="sm:hidden">Découvrir</span>
-            <span className="hidden sm:inline">Découvrir la collection</span>
+            <span>Voir la collection</span>
             <span className="group-hover:translate-x-1 transition-transform">→</span>
           </Link>
         </div>

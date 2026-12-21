@@ -39,7 +39,7 @@ export default function FaqPage() {
 
         <div className="divide-y divide-gray-200 bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
           {STORE_FAQ.map((item) => (
-            <details key={item.id} className="group p-5 sm:p-6" open={item.id === "delais-livraison"}>
+            <details key={item.id} className="group p-5 sm:p-6" open={item.id === "comment-commander"}>
               <summary className="list-none flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm sm:text-base text-gray-900">
                 <span>{item.question}</span>
                 <span className="text-xs font-mono text-[#b58b38] group-open:rotate-45 transition-transform">

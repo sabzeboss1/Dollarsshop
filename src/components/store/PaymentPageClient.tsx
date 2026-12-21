@@ -137,7 +137,10 @@ export function PaymentPageClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Impossible d'enregistrer votre paiement.");
+        setError(
+          data.error ||
+            "Le paiement n'a pas abouti. Réessayez ou écrivez-nous sur WhatsApp, nous gardons votre panier."
+        );
         return;
       }
       setSuccessMsg(data.message);

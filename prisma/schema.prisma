@@ -201,6 +201,10 @@ model StoreSetting {
   defaultBespokeMaxDays     Int      @default(10)
   // Fournisseur SMS ("MANUAL" tant que non branché)
   smsProvider               String   @default("MANUAL")
+  // Mode maintenance vitrine (l'admin reste toujours accessible)
+  maintenanceMode           Boolean  @default(false)
+  maintenanceTitle          String   @default("Notre boutique fait peau neuve")
+  maintenanceMessage        String   @default("Nous préparons de nouvelles créations en atelier. Nous revenons très vite ! Vous pouvez toujours nous écrire sur WhatsApp.")
   updatedAt                 DateTime @updatedAt
 }
 

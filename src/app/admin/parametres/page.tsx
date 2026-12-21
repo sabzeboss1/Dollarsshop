@@ -4,8 +4,13 @@ import { SettingsFormClient } from "@/components/admin/SettingsFormClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminParametresPage() {
-  const [session, settings, zones, team, auditLogs] = await Promise.all([
+export default async function AdminParametresPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const [sp, session, settings, zones, team, auditLogs] = await Promise.all([
+    searchParams,
     getAdminSession(),
     prisma.storeSetting.upsert({
       where: { id: "default" },
@@ -35,6 +40,14 @@ export default async function AdminParametresPage() {
       </div>
 
       <SettingsFormClient
+        initialTab={
+          sp.tab === "paiement" ||
+          sp.tab === "livraison" ||
+          sp.tab === "seo" ||
+          sp.tab === "equipe"
+            ? sp.tab
+            : "maison"
+        }
         currentUserId={session?.userId || ""}
         currentUserRole={session?.role || "STAFF"}
         initial={{
@@ -54,6 +67,20 @@ export default async function AdminParametresPage() {
           gscVerification: settings.gscVerification || "",
           gaMeasurementId: settings.gaMeasurementId || "",
           metaPixelId: settings.metaPixelId || "",
+          omMerchantCode: settings.omMerchantCode || "",
+          omMerchantName: settings.omMerchantName || "",
+          omUssdTemplate: settings.omUssdTemplate || "#150*47*{code}*{amount}#",
+          momoMerchantCode: settings.momoMerchantCode || "",
+          momoMerchantName: settings.momoMerchantName || "",
+          momoUssdTemplate: settings.momoUssdTemplate || "*126*1*{code}*{amount}#",
+          paymentExpiryHours: settings.paymentExpiryHours ?? 24,
+          engravingDepositPercent: settings.engravingDepositPercent ?? 70,
+          requireDepositOnEngraving: settings.requireDepositOnEngraving ?? true,
+          maintenanceMode: settings.maintenanceMode ?? false,
+          maintenanceTitle: settings.maintenanceTitle || "Notre boutique fait peau neuve",
+          maintenanceMessage:
+            settings.maintenanceMessage ||
+            "Nous préparons de nouvelles créations en atelier. Nous revenons très vite ! Vous pouvez toujours nous écrire sur WhatsApp.",
         }}
         zones={zones}
         team={team.map((m) => ({

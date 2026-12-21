@@ -1,26 +1,43 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité",
+  title: "Politique de confidentialité — Dollars Bijoux SARL",
+  description:
+    "Comment Dollars Bijoux SARL collecte, utilise et protège vos données personnelles et les cookies.",
   alternates: { canonical: "/confidentialite" },
 };
 
 export default function ConfidentialitePage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
-      <h1 className="font-serif-title text-3xl font-bold text-gray-900">
-        Politique de confidentialité
-      </h1>
-      <div className="text-sm text-gray-600 space-y-4 leading-relaxed">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+      <div>
+        <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-2">
+          DONNÉES PERSONNELLES
+        </p>
+        <h1 className="font-serif-title text-3xl sm:text-4xl font-bold text-gray-900">
+          Politique de confidentialité
+        </h1>
+      </div>
+
+      <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 text-sm text-gray-700 leading-relaxed space-y-4">
         <p>
-          Les données collectées lors d&apos;une commande ou d&apos;une demande d&apos;échantillon
-          / devis corporate (nom, téléphone, adresse de livraison, e-mail, fichiers logo) sont
-          utilisées exclusivement par Dollars Bijoux - DB Industrie pour traiter votre demande et
-          assurer la livraison.
+          Nous demandons votre nom, votre téléphone, votre adresse de livraison et les textes ou
+          images à graver. Ils servent à fabriquer, livrer et suivre votre commande. Nous les
+          transmettons seulement aux personnes qui fabriquent, livrent ou encaissent votre
+          commande. Nous ne les vendons pas.
         </p>
         <p>
-          Vos données ne sont jamais revendues à des tiers. Vous pouvez demander la modification ou
-          la suppression de vos informations en écrivant à contact@dollarsbijoux.com.
+          Le site utilise le pixel Facebook pour mesurer nos publicités, si vous l&rsquo;acceptez.
+        </p>
+        <p>
+          Pour consulter, corriger ou supprimer vos données, écrivez à{" "}
+          <a
+            href="mailto:direction@dollarsbijoux.com"
+            className="text-gray-900 font-medium underline hover:text-[#b58b38]"
+          >
+            direction@dollarsbijoux.com
+          </a>
+          .
         </p>
       </div>
     </div>

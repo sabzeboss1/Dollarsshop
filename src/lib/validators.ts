@@ -211,6 +211,9 @@ export const adminSettingsSchema = z.object({
   defaultBespokeMinDays: z.coerce.number().int().min(0).max(60).optional(),
   defaultBespokeMaxDays: z.coerce.number().int().min(0).max(60).optional(),
   smsProvider: z.string().trim().max(40).optional(),
+  maintenanceMode: z.boolean().optional(),
+  maintenanceTitle: z.string().trim().max(160).optional(),
+  maintenanceMessage: z.string().trim().max(600).optional(),
 });
 
 export const deliveryZoneSchema = z.object({

@@ -25,7 +25,7 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
             Nouveautés
           </h2>
           <span className="inline-block bg-[#fcf6e8] text-[#a47b2c] border border-[#e8d6ad] text-[9px] sm:text-[10px] tracking-wider uppercase font-semibold px-2 py-0.5 rounded">
-            Dernières arrivées
+            Dernières créations
           </span>
         </div>
 

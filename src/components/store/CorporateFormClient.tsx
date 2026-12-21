@@ -44,8 +44,8 @@ export function CorporateFormClient({
 
   const allGammes = [
     ...corporateCategories,
-    "Chevalières / Bijoux de promotion",
-    "Autre création sur mesure",
+    "Chevalières et bijoux de promotion",
+    "Autre idée",
   ];
 
   // Multi-gamme selection map: gammeName -> quantity
@@ -264,16 +264,11 @@ export function CorporateFormClient({
           DOSSIER CORPORATE ENREGISTRÉ
         </p>
         <h3 className="font-serif-title text-2xl font-bold text-gray-900 mt-1">
-          Brief {submittedRef} transmis à DB Industrie
+          Demande {submittedRef} enregistrée
         </h3>
         <p className="text-sm text-gray-600 mt-2 max-w-lg mx-auto">
-          Notre responsable comptes corporate vous recontacte sous 24h ouvrées pour organiser{" "}
-          {needsSample && sampleType === "RDV_SIEGE"
-            ? "votre rendez-vous de présentation d'échantillons au siège et "
-            : needsSample
-            ? "la remise de votre échantillon et "
-            : ""}
-          votre proposition chiffrée.
+          Merci, votre demande est bien arrivée. Notre équipe vous répond sur WhatsApp ou par
+          e-mail.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -299,17 +294,17 @@ export function CorporateFormClient({
   }
 
   const tabs: { id: 1 | 2 | 3; label: string }[] = [
-    { id: 1, label: "Étape 1 – Brief Multi-gammes" },
-    { id: 2, label: "Étape 2 – Logo & Échantillon" },
-    { id: 3, label: "Étape 3 – Vos coordonnées" },
+    { id: 1, label: "1. Votre besoin" },
+    { id: 2, label: "2. Votre logo" },
+    { id: 3, label: "3. Vos coordonnées" },
   ];
 
   const sampleModeLabel =
     sampleType === "RDV_SIEGE"
-      ? "RDV présentation d'échantillons au siège"
+      ? "Rendez-vous dans vos locaux"
       : sampleType === "PROTOTYPE_LOGO"
-      ? "Prototype gravé avec votre logo"
-      : "Kit d'échantillons d'atelier";
+      ? "Prototype à votre logo"
+      : "Envoi d'un modèle existant";
 
   return (
     <form
@@ -318,14 +313,13 @@ export function CorporateFormClient({
     >
       <div>
         <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#b58b38] mb-1">
-          PORTAIL PROJET B2B • DB INDUSTRIE
+          ENTREPRISES &amp; INSTITUTIONS • DB INDUSTRY
         </p>
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
-          Constituer votre brief corporate &amp; échantillons
+          Parlez-nous de votre projet
         </h2>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          Sélectionnez une ou plusieurs gammes dans un même dossier, demandez une présentation
-          d&apos;échantillons au siège ou un prototype gravé à votre logo.
+          Trois petites étapes, sans engagement. Vous pouvez choisir plusieurs produits.
         </p>
       </div>
 
@@ -343,7 +337,7 @@ export function CorporateFormClient({
             const active = step === tab.id;
             const completed = step > tab.id;
             const shortLabel =
-              tab.id === 1 ? "1. Brief" : tab.id === 2 ? "2. Logo" : "3. Contact";
+              tab.id === 1 ? "1. Besoin" : tab.id === 2 ? "2. Logo" : "3. Coordonnées";
             return (
               <button
                 key={tab.id}
@@ -370,26 +364,26 @@ export function CorporateFormClient({
           <div className="space-y-6">
             <div>
               <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                Objet de votre demande <span className="text-red-600">*</span>
+                Que souhaitez-vous recevoir ? <span className="text-red-600">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {[
                   {
                     value: "ECHANTILLON" as const,
-                    label: "Kit Échantillons / Prototype",
-                    desc: "Évaluer nos finitions avant décision",
+                    label: "Un échantillon",
+                    desc: "voir la qualité avant de décider",
                     icon: PackageCheck,
                   },
                   {
                     value: "DEVIS_ET_ECHANTILLON" as const,
-                    label: "Devis + Échantillons",
-                    desc: "Chiffrage série et pièces test",
+                    label: "Un devis et un échantillon",
+                    desc: "le prix de la série et une pièce test",
                     icon: FileText,
                   },
                   {
                     value: "DEVIS" as const,
-                    label: "Appel à devis direct",
-                    desc: "Proposition chiffrée sur cahier des charges",
+                    label: "Un devis seul",
+                    desc: "vous savez déjà ce que vous voulez",
                     icon: FileText,
                   },
                 ].map((opt) => {
@@ -423,7 +417,7 @@ export function CorporateFormClient({
             {needsSample && (
               <div>
                 <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                  Modalité d&apos;échantillonnage souhaitée
+                  Comment voulez-vous voir l&rsquo;échantillon ?
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <button
@@ -437,10 +431,10 @@ export function CorporateFormClient({
                   >
                     <span className="flex items-center gap-1.5 text-gray-900 font-bold">
                       <CalendarClock className="w-3.5 h-3.5 text-[#b58b38]" />
-                      RDV avec échantillons au siège
+                      Rendez-vous dans vos locaux
                     </span>
                     <span className="block text-[11px] font-normal text-gray-500 mt-1">
-                      Un conseiller présente la valisette d&apos;échantillons dans vos locaux.
+                      nous venons avec nos modèles
                     </span>
                   </button>
 
@@ -453,9 +447,9 @@ export function CorporateFormClient({
                         : "border-gray-200 bg-white/70 text-gray-600 hover:border-gray-400"
                     }`}
                   >
-                    <span className="font-bold text-gray-900">Envoi d&apos;échantillon d&apos;atelier</span>
+                    <span className="font-bold text-gray-900">Envoi d&rsquo;un modèle existant</span>
                     <span className="block text-[11px] font-normal text-gray-500 mt-1">
-                      Réception d&apos;une pièce test acier 316L / dorure et écrin.
+                      pour juger la matière et la finition
                     </span>
                   </button>
 
@@ -468,9 +462,9 @@ export function CorporateFormClient({
                         : "border-gray-200 bg-white/70 text-gray-600 hover:border-gray-400"
                     }`}
                   >
-                    <span className="font-bold text-gray-900">Prototype gravé à votre logo</span>
+                    <span className="font-bold text-gray-900">Prototype à votre logo</span>
                     <span className="block text-[11px] font-normal text-gray-500 mt-1">
-                      Usinage d&apos;un prototype personnalisé avant validation de série.
+                      une pièce réalisée pour vous
                     </span>
                   </button>
                 </div>
@@ -481,10 +475,10 @@ export function CorporateFormClient({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-xs sm:text-sm font-semibold text-gray-900">
-                  Sélectionnez une ou plusieurs gammes <span className="text-red-600">*</span>
+                  Quels produits vous intéressent ? <span className="text-red-600">*</span>
                 </label>
                 <span className="text-xs font-semibold text-[#b58b38]">
-                  {selectedItems.length} gamme(s) • {totalEstimatedQty} pcs au total
+                  {selectedItems.length} produit(s) • {totalEstimatedQty} pcs au total
                 </span>
               </div>
 
@@ -529,13 +523,13 @@ export function CorporateFormClient({
 
             <div>
               <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                Échéance / Date de cérémonie ou événement (optionnel)
+                Pour quelle date ? (facultatif)
               </label>
               <input
                 type="text"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                placeholder="Ex. Juin 2026, Assemblée générale, Remise de médailles..."
+                placeholder="Ex. : juin 2027, assemblée générale, remise de médailles"
                 className="w-full bg-white border border-gray-200 hover:border-gray-300 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
               />
             </div>
@@ -593,7 +587,7 @@ export function CorporateFormClient({
 
             <div>
               <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                Logo, blason ou charte graphique (PNG, JPG, WebP, PDF — max 5 Mo)
+                Envoyez votre logo (PDF, AI, PNG ou photo nette). Pas de logo ? Décrivez votre idée.
               </label>
               <div className="bg-white border border-dashed border-gray-300 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs text-gray-600">
@@ -603,7 +597,7 @@ export function CorporateFormClient({
                       Fichier joint : {logoFileName || "Logo téléversé"}
                     </span>
                   ) : (
-                    <span>Joignez votre logo pour un devis ou prototype gravé précis.</span>
+                    <span>PDF, AI, PNG, JPG ou photo nette (max 5 Mo).</span>
                   )}
                 </div>
                 <label className="inline-flex items-center gap-2 border border-gray-300 hover:border-black bg-[#faf8f5] px-4 py-2 rounded-lg text-xs font-semibold text-gray-900 cursor-pointer transition">
@@ -611,7 +605,7 @@ export function CorporateFormClient({
                   <span>{uploading ? "Envoi..." : logoFileUrl ? "Remplacer" : "Joindre un fichier"}</span>
                   <input
                     type="file"
-                    accept=".png,.jpg,.jpeg,.webp,.pdf"
+                    accept=".png,.jpg,.jpeg,.webp,.pdf,.ai"
                     onChange={handleFileChange}
                     className="hidden"
                   />
@@ -640,51 +634,37 @@ export function CorporateFormClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                  Entreprise / Institution / Ministère <span className="text-red-600">*</span>
+                  Nom de l&rsquo;entreprise <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="Nom de votre organisation"
+                  placeholder="Nom de votre entreprise ou institution"
                   className="w-full bg-white border border-gray-200 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
                 />
               </div>
 
               <div>
                 <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                  Interlocuteur &amp; fonction <span className="text-red-600">*</span>
+                  Votre nom et fonction <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  placeholder="Ex. Responsable Protocole / DRH"
+                  placeholder="Ex. Jean Dupont — DRH / Responsable protocole"
                   className="w-full bg-white border border-gray-200 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                  E-mail professionnel <span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nom@organisation.com"
-                  className="w-full bg-white border border-gray-200 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-                  Téléphone / WhatsApp <span className="text-red-600">*</span>
+                  Numéro WhatsApp <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="tel"
@@ -692,6 +672,33 @@ export function CorporateFormClient({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+237 6XX XX XX XX"
+                  className="w-full bg-white border border-gray-200 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
+                  E-mail <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nom@entreprise.com"
+                  className="w-full bg-white border border-gray-200 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
+                  Ville
+                </label>
+                <input
+                  type="text"
+                  value={deliveryCity}
+                  onChange={(e) => setDeliveryCity(e.target.value)}
+                  placeholder="Yaoundé, Douala..."
                   className="w-full bg-white border border-gray-200 focus:border-black focus:outline-none rounded-lg px-4 py-3 text-sm text-gray-800"
                 />
               </div>
@@ -756,10 +763,10 @@ export function CorporateFormClient({
               className="inline-flex items-center gap-2 border border-gray-300 hover:border-black bg-white text-gray-800 text-xs sm:text-sm font-medium px-5 py-2.5 rounded-lg transition cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
-              <span>Précédent</span>
+              <span>Retour</span>
             </button>
           ) : (
-            <span className="text-xs text-gray-400">Étape 1 sur 3 • Aucun engagement en ligne</span>
+            <span className="text-xs text-gray-400">Étape 1 sur 3 · Sans engagement</span>
           )}
         </div>
 
@@ -770,7 +777,7 @@ export function CorporateFormClient({
               onClick={() => goToStep(step === 1 ? 2 : 3)}
               className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-white text-xs sm:text-sm font-semibold px-7 py-2.5 rounded-lg transition cursor-pointer"
             >
-              <span>Suivant</span>
+              <span>Continuer</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
           ) : (
@@ -779,15 +786,7 @@ export function CorporateFormClient({
               disabled={submitting || uploading}
               className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-white text-xs sm:text-sm font-semibold px-7 py-2.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
             >
-              <span>
-                {submitting
-                  ? "Envoi en cours..."
-                  : sampleType === "RDV_SIEGE" && needsSample
-                  ? "Demander mon RDV & échantillons"
-                  : requestType === "ECHANTILLON"
-                  ? "Envoyer ma demande d'échantillons"
-                  : "Transmettre mon brief corporate"}
-              </span>
+              <span>{submitting ? "Envoi en cours..." : "Envoyer ma demande"}</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
           )}

@@ -25,6 +25,9 @@ export interface AdminProductRow {
 export function ProductsTableClient({ products }: { products: AdminProductRow[] }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL");
@@ -51,6 +54,58 @@ export function ProductsTableClient({ products }: { products: AdminProductRow[] 
       return true;
     });
   }, [products, search, categoryFilter, statusFilter]);
+
+  const filteredIds = useMemo(() => filtered.map((p) => p.id), [filtered]);
+  const allFilteredSelected =
+    filteredIds.length > 0 && filteredIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelectAll = () => {
+    setFeedback(null);
+    if (allFilteredSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !filteredIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+    }
+  };
+
+  const toggleSelectOne = (id: string) => {
+    setFeedback(null);
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const runBulkAction = async (action: "DELETE" | "PUBLISH" | "UNPUBLISH") => {
+    if (selectedIds.length === 0) return;
+    if (
+      action === "DELETE" &&
+      !confirm(
+        `Supprimer définitivement ${selectedIds.length} bijou(x) sélectionné(s) ?\n(Les bijoux déjà liés à une commande seront protégés automatiquement.)`
+      )
+    ) {
+      return;
+    }
+
+    setBulkBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/products/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ids: selectedIds }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Erreur lors de l'action en masse.");
+        return;
+      }
+      setSelectedIds([]);
+      setFeedback(data.message || "Action en masse effectuée.");
+      router.refresh();
+    } finally {
+      setBulkBusy(false);
+    }
+  };
 
   const togglePublish = async (row: AdminProductRow) => {
     setBusyId(row.id);
@@ -132,11 +187,77 @@ export function ProductsTableClient({ products }: { products: AdminProductRow[] 
         </div>
       </div>
 
+      {/* Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="bg-[#1d1d1f] text-white border border-neutral-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="inline-flex items-center justify-center bg-[#d7aa52] text-black font-bold px-2 py-0.5 rounded-full">
+              {selectedIds.length}
+            </span>
+            <span className="font-semibold">
+              {selectedIds.length} bijou{selectedIds.length > 1 ? "x" : ""} sélectionné
+              {selectedIds.length > 1 ? "s" : ""}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="text-neutral-400 hover:text-white underline cursor-pointer"
+            >
+              Tout désélectionner
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => runBulkAction("PUBLISH")}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
+            >
+              Publier / Indexer
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => runBulkAction("UNPUBLISH")}
+              className="bg-neutral-700 hover:bg-neutral-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
+            >
+              Passer en brouillon
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => runBulkAction("DELETE")}
+              className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>
+                {bulkBusy ? "Suppression..." : `Supprimer (${selectedIds.length})`}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {feedback && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-xl px-4 py-3">
+          {feedback}
+        </div>
+      )}
+
       {/* Table */}
       <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-gray-200 bg-[#faf8f5] text-gray-600 uppercase tracking-wider text-[10px]">
+              <th className="py-3.5 pl-4 pr-2 w-10">
+                <input
+                  type="checkbox"
+                  checked={allFilteredSelected}
+                  onChange={toggleSelectAll}
+                  aria-label="Tout sélectionner"
+                  className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                />
+              </th>
               <th className="py-3.5 px-4">Bijou</th>
               <th className="py-3.5 px-4">Catégorie / Métier</th>
               <th className="py-3.5 px-4">Prix</th>
@@ -148,13 +269,29 @@ export function ProductsTableClient({ products }: { products: AdminProductRow[] 
           <tbody className="divide-y divide-gray-100">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-gray-500">
+                <td colSpan={7} className="py-10 text-center text-gray-500">
                   Aucun bijou ne correspond à ces filtres.
                 </td>
               </tr>
             ) : (
-              filtered.map((row) => (
-                <tr key={row.id} className="hover:bg-[#faf8f5]/60 transition">
+              filtered.map((row) => {
+                const isSelected = selectedIds.includes(row.id);
+                return (
+                <tr
+                  key={row.id}
+                  className={`transition ${
+                    isSelected ? "bg-[#fcf6e8]/70" : "hover:bg-[#faf8f5]/60"
+                  }`}
+                >
+                  <td className="py-3.5 pl-4 pr-2">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelectOne(row.id)}
+                      aria-label={`Sélectionner ${row.name}`}
+                      className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                    />
+                  </td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-lg bg-gray-50 border border-gray-200 overflow-hidden shrink-0">
@@ -256,7 +393,8 @@ export function ProductsTableClient({ products }: { products: AdminProductRow[] 
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

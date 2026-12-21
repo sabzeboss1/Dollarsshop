@@ -53,9 +53,9 @@ export function CartDrawer() {
             <div className="w-12 h-12 rounded-full bg-[#faf8f5] border border-gray-200 flex items-center justify-center text-[#c59a3f] mb-4">
               <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
             </div>
-            <p className="text-sm font-semibold text-gray-900">Votre panier est vide</p>
+            <p className="text-sm font-semibold text-gray-900">Votre panier est vide.</p>
             <p className="text-xs text-gray-500 mt-1 max-w-xs">
-              Explorez nos collections de joaillerie en acier 316L et pièces gravées en atelier.
+              Et si on commençait par une chaîne à votre prénom ?
             </p>
             <Link
               href="/catalogue"
@@ -174,8 +174,9 @@ export function CartDrawer() {
                 <span className="text-sm text-gray-600">Total estimé</span>
                 <span className="text-lg font-bold text-gray-900">{formatXaf(totalXaf)}</span>
               </div>
-              <p className="text-[11px] text-gray-500">
-                Règlement intégral à la livraison. Confirmation rapide par téléphone ou WhatsApp.
+              <p className="text-[11px] text-gray-600 leading-relaxed">
+                Relisez bien le texte à graver : une fois la fabrication lancée, il ne peut plus
+                être modifié. Pour un bijou personnalisé, 70 % du prix est à payer maintenant.
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <Link

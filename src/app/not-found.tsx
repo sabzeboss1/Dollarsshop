@@ -15,24 +15,17 @@ export default async function NotFound() {
             ERREUR 404 • PAGE INTROUVABLE
           </p>
           <h1 className="font-serif-title text-3xl sm:text-4xl font-bold text-gray-900 mt-2">
-            Cette création n&apos;est plus disponible
+            Page introuvable
           </h1>
           <p className="text-sm text-gray-600 mt-3 leading-relaxed">
-            La page que vous recherchez a peut-être été déplacée ou retirée du catalogue. Parcourez
-            nos collections disponibles en atelier.
+            Cette page n&rsquo;existe plus, mais nos bijoux sont toujours là.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/"
+              href="/catalogue"
               className="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-6 py-3 rounded-lg transition"
             >
-              Retour à l&apos;accueil
-            </Link>
-            <Link
-              href="/catalogue"
-              className="border border-gray-300 hover:border-black text-gray-900 text-xs font-semibold px-6 py-3 rounded-lg transition"
-            >
-              Explorer le catalogue
+              Retour au catalogue
             </Link>
           </div>
         </div>

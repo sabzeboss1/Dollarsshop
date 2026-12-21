@@ -21,6 +21,7 @@ export interface ProductCardData {
   defaultSizeSpec?: string;
   defaultMaterialChoice?: string;
   deliveryBadge?: string;
+  shortDesc?: string;
   avgRating?: number | null;
   reviewCount?: number;
   imageUrl: string;
@@ -109,6 +110,12 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
         </Link>
+
+        {product.shortDesc && (
+          <p className="hidden sm:block text-[11px] text-gray-500 line-clamp-2 leading-snug mb-1.5">
+            {product.shortDesc}
+          </p>
+        )}
 
         {(product.avgRating || product.deliveryBadge) && (
           <div className="flex flex-wrap items-center gap-1.5 mb-1">

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2, Plus, Upload, X } from "lucide-react";
 import { slugify } from "@/lib/utils";
+import { BulkDeleteBar } from "./BulkDeleteBar";
+import { useBulkSelect } from "./useBulkSelect";
 
 export interface ProfessionRow {
   id: string;
@@ -116,17 +118,44 @@ export function ProfessionsManagerClient({ professions }: { professions: Profess
     router.refresh();
   };
 
+  const bulk = useBulkSelect(
+    "professions",
+    professions.map((p) => p.id),
+    "corps de métier"
+  );
+
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-      <div className="xl:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="xl:col-span-2 space-y-3">
+        <BulkDeleteBar
+          totalCount={professions.length}
+          selectedCount={bulk.selectedIds.length}
+          allSelected={bulk.allSelected}
+          busy={bulk.busy}
+          onToggleAll={bulk.toggleAll}
+          onClear={bulk.clear}
+          onDelete={bulk.deleteSelected}
+          feedback={bulk.feedback}
+          itemLabel="métier"
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {professions.map((p) => (
           <div
             key={p.id}
             className={`bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 ${
-              editingId === p.id ? "border-black ring-1 ring-black" : "border-gray-200"
+              editingId === p.id || bulk.isSelected(p.id)
+                ? "border-black ring-1 ring-black bg-[#fcf6e8]/30"
+                : "border-gray-200"
             }`}
           >
             <div className="flex gap-3.5">
+              <input
+                type="checkbox"
+                checked={bulk.isSelected(p.id)}
+                onChange={() => bulk.toggleOne(p.id)}
+                aria-label={`Sélectionner ${p.name}`}
+                className="w-4 h-4 mt-1 rounded border-gray-300 accent-black cursor-pointer shrink-0"
+              />
               <div className="w-16 h-16 rounded-lg bg-gray-50 border border-gray-200 overflow-hidden shrink-0">
                 <Image
                   src={p.imageUrl}
@@ -168,6 +197,7 @@ export function ProfessionsManagerClient({ professions }: { professions: Profess
             </div>
           </div>
         ))}
+        </div>
       </div>
 
       <form

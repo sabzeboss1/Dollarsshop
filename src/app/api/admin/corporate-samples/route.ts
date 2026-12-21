@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
       },
     });
     revalidatePath("/corporate");
+    revalidatePath("/corporate/[slug]", "page");
     return NextResponse.json({ sample }, { status: 201 });
   } catch (err) {
     if (err instanceof DomainError) {

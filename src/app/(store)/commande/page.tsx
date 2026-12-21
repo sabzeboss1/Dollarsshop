@@ -65,7 +65,7 @@ export default function CommandePage() {
     whatsappNumber: "",
     freeShippingThresholdXaf: 40000,
     defaultDeliveryFeeXaf: 2500,
-    engravingDepositPercent: 50,
+    engravingDepositPercent: 70,
     requireDepositOnEngraving: true,
     zones: [],
   });
@@ -245,7 +245,9 @@ export default function CommandePage() {
               Merci {confirmedOrder.customerName}
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 mt-2">
-              Votre commande <span className="font-mono font-bold text-gray-900">{confirmedOrder.reference}</span> est enregistrée. Vous n&apos;avez pas besoin d&apos;écrire sur WhatsApp : vous serez notifié par SMS à chaque étape.
+              Merci {confirmedOrder.customerName}, votre commande n°{" "}
+              <span className="font-mono font-bold text-gray-900">{confirmedOrder.reference}</span>{" "}
+              est enregistrée. Nous vous écrivons sur WhatsApp pour valider les détails.
             </p>
           </div>
 

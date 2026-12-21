@@ -54,10 +54,10 @@ export default function PanierPage() {
             <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <h2 className="font-serif-title text-xl font-bold text-gray-900">
-            Votre panier est actuellement vide
+            Votre panier est vide.
           </h2>
           <p className="text-xs text-gray-600 mt-1">
-            Découvrez nos bagues, chaînes, gourmettes et créations par corps de métier.
+            Et si on commençait par une chaîne à votre prénom ?
           </p>
           <Link
             href="/catalogue"
@@ -187,9 +187,12 @@ export default function PanierPage() {
               Finaliser la commande
             </Link>
 
-            <div className="flex items-start gap-2.5 text-xs text-gray-500 pt-1">
+            <div className="flex items-start gap-2.5 text-xs text-gray-600 pt-1 leading-relaxed">
               <Truck className="w-4 h-4 text-[#c59a3f] shrink-0 mt-0.5" strokeWidth={1.75} />
-              <span>Aucun paiement en ligne requis. Vous réglez uniquement à la réception.</span>
+              <span>
+                Relisez bien le texte à graver : une fois la fabrication lancée, il ne peut plus
+                être modifié. Pour un bijou personnalisé, 70 % du prix est à payer maintenant.
+              </span>
             </div>
           </aside>
         </div>

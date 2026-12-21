@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingCart, Menu, X, Loader2, ArrowUpRight, Building2, Tag } from "lucide-react";
+import { Search, ShoppingCart, Menu, X, Loader2, ArrowUpRight, Building2, Tag, Sparkles } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { useCartStore } from "@/store/cart";
 import { formatXaf } from "@/lib/utils";
@@ -254,8 +254,9 @@ export function Header({ logoUrl = "/images/logo.png" }: { logoUrl?: string }) {
           </Link>
         </div>
       ) : (
-        <div className="px-4 py-4 text-xs text-gray-500">
-          Aucun bijou trouvé pour « {query.trim()} ».
+        <div className="px-4 py-4 text-xs text-gray-600 leading-relaxed">
+          Nous n&rsquo;avons pas trouvé ce modèle. Envoyez-nous une photo, nous pouvons peut-être
+          le créer.
         </div>
       )}
     </div>
@@ -299,7 +300,7 @@ export function Header({ logoUrl = "/images/logo.png" }: { logoUrl?: string }) {
                 setQuery(e.target.value);
                 setShowDropdown(true);
               }}
-              placeholder="Rechercher bagues, chaînes, métiers, corporate..."
+              placeholder="Rechercher une chaîne, une bague, un métier..."
               aria-label="Rechercher un bijou en temps réel"
               className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c59a3f]/40 focus:border-[#c59a3f] focus:bg-white transition-all text-gray-800 placeholder-gray-400"
             />
@@ -332,10 +333,17 @@ export function Header({ logoUrl = "/images/logo.png" }: { logoUrl?: string }) {
               Catalogue
             </Link>
             <Link href="/corporate" className="hover:text-black transition-colors">
-              Corporate
+              Entreprises
+            </Link>
+            <Link
+              href="/a-propos"
+              className="inline-flex items-center gap-1.5 bg-[#d7aa52] hover:bg-[#c59a3f] text-black font-bold px-3.5 py-1.5 rounded-full shadow-sm border border-[#b58b38]/40 transition-all hover:scale-[1.03]"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-black shrink-0" strokeWidth={2} />
+              <span>Notre atelier</span>
             </Link>
             <Link href="/suivi" className="hover:text-black transition-colors">
-              Suivi
+              Suivre ma commande
             </Link>
           </nav>
 
@@ -387,7 +395,7 @@ export function Header({ logoUrl = "/images/logo.png" }: { logoUrl?: string }) {
               setQuery(e.target.value);
               setShowDropdown(true);
             }}
-            placeholder="Rechercher un bijou, métier, corporate..."
+            placeholder="Rechercher une chaîne, une bague, un métier..."
             className="w-full pl-8 pr-8 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-[#c59a3f] focus:bg-white text-gray-800 placeholder-gray-400"
           />
           {query && (
@@ -415,20 +423,25 @@ export function Header({ logoUrl = "/images/logo.png" }: { logoUrl?: string }) {
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-gray-200 bg-white px-4 py-3">
           <nav className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-medium text-gray-800">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">
-              Accueil
-            </Link>
             <Link href="/catalogue" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">
               Catalogue
             </Link>
-            <Link href="/#metiers" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">
-              Corps de métier
-            </Link>
             <Link href="/corporate" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">
-              Espace Corporate
+              Entreprises
             </Link>
-            <Link href="/suivi" onClick={() => setMobileMenuOpen(false)} className="py-2">
-              Suivi dossier
+            <Link
+              href="/a-propos"
+              onClick={() => setMobileMenuOpen(false)}
+              className="col-span-2 my-1.5 inline-flex items-center justify-center gap-1.5 bg-[#d7aa52] hover:bg-[#c59a3f] text-black font-bold py-2.5 px-4 rounded-lg shadow-sm transition"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-black shrink-0" strokeWidth={2} />
+              <span>Notre atelier</span>
+            </Link>
+            <Link href="/suivi" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">
+              Suivre ma commande
+            </Link>
+            <Link href="/#metiers" onClick={() => setMobileMenuOpen(false)} className="py-2">
+              Corps de métier
             </Link>
             <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="py-2">
               Contact

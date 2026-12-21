@@ -1,5 +1,8 @@
 "use client";
 
+import { BulkDeleteBar } from "./BulkDeleteBar";
+import { useBulkSelect } from "./useBulkSelect";
+
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -126,6 +129,12 @@ export function OrdersTableClient({ orders }: { orders: AdminOrderRow[] }) {
     }
   };
 
+  const bulk = useBulkSelect(
+    "orders",
+    filtered.map((o) => o.id),
+    "commande"
+  );
+
   return (
     <div className="space-y-4">
       <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3">
@@ -165,6 +174,18 @@ export function OrdersTableClient({ orders }: { orders: AdminOrderRow[] }) {
         </select>
       </div>
 
+      <BulkDeleteBar
+        totalCount={filtered.length}
+        selectedCount={bulk.selectedIds.length}
+        allSelected={bulk.allSelected}
+        busy={bulk.busy}
+        onToggleAll={bulk.toggleAll}
+        onClear={bulk.clear}
+        onDelete={bulk.deleteSelected}
+        feedback={bulk.feedback}
+        itemLabel="commande"
+      />
+
       {filtered.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-500">
           Aucune commande client dans cette vue.
@@ -183,10 +204,19 @@ export function OrdersTableClient({ orders }: { orders: AdminOrderRow[] }) {
             return (
               <div
                 key={order.id}
-                className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5"
+                className={`bg-white border rounded-xl p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5 ${
+                  bulk.isSelected(order.id) ? "border-black bg-[#fcf6e8]/40" : "border-gray-200"
+                }`}
               >
                 <div className="space-y-3 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={bulk.isSelected(order.id)}
+                      onChange={() => bulk.toggleOne(order.id)}
+                      aria-label={`Sélectionner ${order.reference}`}
+                      className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                    />
                     <span className="font-mono text-xs font-bold bg-[#141414] text-[#d7aa52] px-2.5 py-0.5 rounded">
                       {order.reference}
                     </span>

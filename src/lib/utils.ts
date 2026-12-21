@@ -27,14 +27,17 @@ export function generateReference(prefix: "CMD" | "DEV" | "ECH" | "MET" | "PAY")
 }
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://dollarsbijoux.catalogue.cm").replace(
+    /\/$/,
+    ""
+  );
 }
 
 export function buildWhatsAppLink(message: string, customPhone?: string): string {
   const phone = (
     customPhone ||
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ||
-    "237600000000"
+    "237694577671"
   ).replace(/[^\d]/g, "");
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }

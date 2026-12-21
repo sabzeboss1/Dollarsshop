@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dollarsbijoux_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dollarsbijoux}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeStrongPg2026!}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-dollarsbijoux}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://dollarsbijoux.catalogue.cm}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-237694577671}
+    container_name: dollarsbijoux_app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-ChangeMeStrongPg2026!}@postgres:5432/${POSTGRES_DB:-dollarsbijoux}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-64-char-random-secret-in-production}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://dollarsbijoux.catalogue.cm}
+      NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-237694577671}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@dollarsbijoux.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe2026!}
+      AUTO_DB_PUSH: ${AUTO_DB_PUSH:-true}
+    volumes:
+      - uploads_public:/app/public/uploads
+      - uploads_storage:/app/storage/uploads
+
+volumes:
+  pgdata:
+  uploads_public:
+  uploads_storage:

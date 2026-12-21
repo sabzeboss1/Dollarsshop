@@ -7,14 +7,16 @@ import { NewArrivalsSection } from "@/components/store/NewArrivalsSection";
 import { CategoryCard } from "@/components/store/CategoryCard";
 import { ProfessionCard } from "@/components/store/ProfessionCard";
 import { TrustBanner } from "@/components/store/TrustBanner";
+import { EditorialHighlightsCarousel } from "@/components/store/EditorialHighlightsCarousel";
 import { JsonLd } from "@/components/store/JsonLd";
-import { buildOrganizationJsonLd, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
-import { getStoreConfig } from "@/lib/settings";
+import { buildOrganizationJsonLd, SITE_DESCRIPTION } from "@/lib/seo";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} | Haute Joaillerie, Acier 316L & Orfèvrerie Corporate`,
+  title: {
+    absolute: "Dollars Bijoux : bijoux personnalisés au Cameroun",
+  },
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [newProducts, categories, professions, corporateCategories, storeConfig] = await Promise.all([
+  const [newProducts, categories, professions, corporateCategories] = await Promise.all([
     prisma.product.findMany({
       where: { isPublished: true, professionId: null },
       orderBy: [{ isNew: "desc" }, { createdAt: "desc" }],
@@ -40,7 +42,6 @@ export default async function HomePage() {
     prisma.corporateCategory.findMany({
       orderBy: { sortOrder: "asc" },
     }),
-    getStoreConfig(),
   ]);
 
   const productCards = newProducts.map((p) => ({
@@ -48,9 +49,11 @@ export default async function HomePage() {
     name: p.name,
     slug: p.slug,
     badge: p.badge,
+    shortDesc: p.shortDesc,
     priceXaf: p.priceXaf,
     stockQty: p.stockQty,
-    stockLabel: p.stockLabel,
+    stockLabel:
+      p.fabricationType === "PRET_A_EXPEDIER" ? "En stock" : "Fabriqué à la commande",
     isCustomizable: p.isCustomizable,
     isProfessionProduct: false,
     defaultMetalColor: p.metalColors[0],
@@ -73,14 +76,15 @@ export default async function HomePage() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-8">
             <div className="max-w-2xl">
               <p className="text-[10px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1.5 sm:mb-3">
-                HAUTE JOAILLERIE &amp; MANUFACTURE
+                Bijoux personnalisés, fabriqués au Cameroun
               </p>
               <h1 className="font-serif-title text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
-                Dollars Bijoux - DB industrie
+                Votre nom, votre histoire, votre bijou
               </h1>
               <p className="mt-2 sm:mt-4 text-xs sm:text-base text-gray-600 font-normal leading-relaxed">
-                Joaillerie contemporaine en acier 316L, orfèvrerie personnalisée et production
-                industrielle de haute précision pour particuliers et professionnels.
+                Chaînes prénom, gourmettes, bagues et médaillons façonnés au Cameroun, pour vous ou
+                pour offrir. Et pour votre entreprise, des pin&rsquo;s, porte-clés et cadeaux à
+                votre logo.
               </p>
             </div>
 
@@ -90,15 +94,14 @@ export default async function HomePage() {
                 className="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 bg-black hover:bg-neutral-800 text-white px-3 py-2.5 sm:px-5 sm:py-3 rounded-lg text-[11px] sm:text-sm font-medium transition shadow-sm"
               >
                 <LayoutGrid className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-300 shrink-0" strokeWidth={1.75} />
-                <span className="truncate">Catalogue</span>
-                <span className="hidden sm:inline -ml-1.5">complet</span>
+                <span className="truncate">Voir le catalogue</span>
               </Link>
               <Link
                 href="/corporate"
                 className="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 bg-white border border-gray-300 hover:border-black text-gray-800 hover:text-black px-3 py-2.5 sm:px-5 sm:py-3 rounded-lg text-[11px] sm:text-sm font-medium transition"
               >
                 <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600 shrink-0" strokeWidth={1.75} />
-                <span className="truncate">Espace Corporate</span>
+                <span className="truncate">Espace Entreprises</span>
               </Link>
             </div>
           </div>
@@ -117,12 +120,12 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="mb-5 sm:mb-8">
             <p className="text-[10px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1">
-              CATALOGUE PARTICULIERS &amp; CADEAUX
+              Pour vous, pour offrir
             </p>
             <h2 className="font-serif-title text-xl sm:text-3xl font-bold text-gray-900">
               Nos catégories
             </h2>
-            <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">Choisissez votre catégorie</p>
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">Quel bijou cherchez-vous ?</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
@@ -150,14 +153,14 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10">
           <div className="mb-5 sm:mb-10 max-w-2xl">
             <p className="text-[10px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1 sm:mb-2">
-              DISTINCTIONS &amp; VOCATIONS
+              Fiers de notre métier
             </p>
             <h2 className="font-serif-title text-xl sm:text-3xl lg:text-4xl font-bold text-gray-900 tracking-tight">
               Bijoux par corps de métier
             </h2>
             <p className="text-xs sm:text-sm text-gray-700 mt-1.5 sm:mt-2 leading-relaxed">
-              Chevalières, pendentifs emblématiques et boutons de manchette gravés aux symboles de
-              votre profession ou corporation.
+              Chevalières, pendentifs et boutons de manchette au symbole de votre profession. Pour
+              vous, pour un collègue ou pour toute une promotion.
             </p>
           </div>
 
@@ -165,6 +168,21 @@ export default async function HomePage() {
             {professions.map((prof) => (
               <ProfessionCard key={prof.id} profession={prof} />
             ))}
+          </div>
+
+          {/* Custom profession suggestion bar */}
+          <div className="mt-6 sm:mt-8 bg-white/95 border border-gray-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+              <strong className="text-gray-900">Votre métier n&rsquo;est pas là ?</strong>{" "}
+              Enseignants, coiffeurs, cuisiniers, chauffeurs : envoyez-nous votre idée, nous la
+              dessinons.
+            </p>
+            <Link
+              href="/contact?objet=proposer-mon-metier"
+              className="inline-flex items-center justify-center bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shrink-0"
+            >
+              Proposer mon métier
+            </Link>
           </div>
         </div>
       </section>
@@ -187,15 +205,14 @@ export default async function HomePage() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-6 pb-6 sm:pb-10 border-b border-neutral-800">
             <div className="max-w-3xl">
               <p className="text-[10px] tracking-[0.2em] sm:tracking-[0.25em] font-semibold text-[#c59a3f] uppercase mb-1.5 sm:mb-2">
-                DB INDUSTRIE • ENTREPRISES &amp; INSTITUTIONS
+                Dollars Bijoux pour les entreprises et institutions
               </p>
               <h2 className="font-serif-title text-xl sm:text-3xl lg:text-4xl font-bold mb-1.5 sm:mb-2 text-white">
-                Espace Corporate
+                Votre logo, fabriqué ici
               </h2>
               <p className="text-xs sm:text-sm font-normal leading-relaxed text-neutral-200">
-                Manufacture spécialisée dans les pièces d&apos;orfèvrerie d&apos;entreprise, insignes
-                honorifiques et cadeaux protocolaires. Prototypage sur échantillon et gravure
-                micrométrique sur acier inaltérable.
+                Pin&rsquo;s, porte-clés, médailles et cadeaux d&rsquo;entreprise produits au
+                Cameroun, sans attendre une importation.
               </p>
             </div>
             <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 shrink-0">
@@ -203,7 +220,7 @@ export default async function HomePage() {
                 href="/corporate?type=ECHANTILLON"
                 className="inline-flex items-center justify-center gap-1.5 border border-neutral-500 hover:border-[#d7aa52] text-neutral-100 hover:text-[#d7aa52] text-[11px] sm:text-sm font-medium px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg transition text-center"
               >
-                <span>Échantillon</span>
+                <span>Demander un échantillon</span>
               </Link>
               <Link
                 href="/corporate?type=DEVIS_ET_ECHANTILLON"
@@ -219,7 +236,7 @@ export default async function HomePage() {
             {corporateCategories.map((corp, index) => (
               <Link
                 key={corp.id}
-                href={`/corporate?gamme=${encodeURIComponent(corp.name)}`}
+                href={`/corporate/${corp.slug}`}
                 className={`bg-neutral-900/90 rounded-xl p-2 sm:p-3 border border-neutral-800 hover:border-[#c59a3f]/60 transition flex flex-col group ${
                   index === corporateCategories.length - 1 ? "col-span-2 sm:col-span-1" : ""
                 }`}
@@ -236,14 +253,95 @@ export default async function HomePage() {
                 <p className="text-[11px] sm:text-xs font-medium text-neutral-200 text-center tracking-wide">
                   {corp.name}
                 </p>
+                <p className="text-[10px] text-[#d7aa52] text-center mt-0.5 font-medium">
+                  Voir les réalisations →
+                </p>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
+      {/* BEGIN: OccasionsOffresHistoireSection */}
+      <section className="py-10 sm:py-16 bg-white border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+          {/* 3 Occasions */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
+            <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <p className="text-[10px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1.5">
+                  Mariage
+                </p>
+                <h3 className="font-serif-title text-lg sm:text-xl font-bold text-[#1d1d1f]">
+                  Votre mariage, jusque dans les détails
+                </h3>
+                <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+                  Alliances, porte-clés pour les invités, accessoires à vos prénoms et à votre
+                  date.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-gray-200/70">
+                <Link
+                  href="/categories/alliances-de-mariage"
+                  className="inline-flex items-center text-xs font-semibold text-gray-900 hover:text-[#b58b38] transition"
+                >
+                  Préparer mon mariage →
+                </Link>
+              </div>
+            </div>
+
+            <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <p className="text-[10px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1.5">
+                  Naissance et baptême
+                </p>
+                <h3 className="font-serif-title text-lg sm:text-xl font-bold text-[#1d1d1f]">
+                  Son premier bijou
+                </h3>
+                <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+                  Une gourmette ou un médaillon à son prénom, à garder toute une vie.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-gray-200/70">
+                <Link
+                  href="/categories/gourmettes"
+                  className="inline-flex items-center text-xs font-semibold text-gray-900 hover:text-[#b58b38] transition"
+                >
+                  Voir les idées →
+                </Link>
+              </div>
+            </div>
+
+            <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <p className="text-[10px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1.5">
+                  Anniversaire
+                </p>
+                <h3 className="font-serif-title text-lg sm:text-xl font-bold text-[#1d1d1f]">
+                  Un cadeau qui porte son nom
+                </h3>
+                <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+                  Choisissez le bijou, donnez-nous le prénom, nous nous occupons du reste.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-gray-200/70">
+                <Link
+                  href="/catalogue"
+                  className="inline-flex items-center text-xs font-semibold text-gray-900 hover:text-[#b58b38] transition"
+                >
+                  Trouver un cadeau →
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* 4 Highlights in Auto-Scrolling Carousel */}
+          <EditorialHighlightsCarousel />
+        </div>
+      </section>
+
       {/* BEGIN: TrustBannerSection */}
-      <TrustBanner deliveryNote={storeConfig.deliveryNote} />
+      <TrustBanner />
     </>
   );
 }

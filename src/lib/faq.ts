@@ -7,56 +7,83 @@ export interface FaqItem {
 
 export const STORE_FAQ: FaqItem[] = [
   {
-    id: "etancheite-316l",
-    category: "QUALITE",
-    question: "Les bijoux en Acier 316L noircissent-ils ou craignent-ils l'eau ?",
-    answer:
-      "Non. Nos créations en acier inoxydable chirurgical 316L sont inaltérables, hypoallergéniques et résistent à l'eau, à la douche ainsi qu'à la transpiration sous climat tropical.",
-  },
-  {
-    id: "delais-livraison",
-    category: "LIVRAISON",
-    question: "Quels sont les délais de fabrication et de livraison ?",
-    answer:
-      "Les bijoux prêts à expédier sont livrés en 24h à 48h à Douala et Yaoundé. Une gravure laser ajoute 1 à 2 jours ouvrés, une impression personnalisée 2 à 3 jours ouvrés. La date exacte estimée s'affiche directement sur chaque fiche produit selon votre ville.",
-  },
-  {
-    id: "paiement-mobile-money",
-    category: "PAIEMENT",
-    question: "Comment payer par Orange Money ou MTN MoMo sur le site ?",
-    answer:
-      "Après validation de votre commande, notre code marchand officiel et le montant exact s'affichent. Effectuez votre dépôt, saisissez l'ID de transaction reçu par SMS (ou importez la capture) : notre équipe valide et lance immédiatement votre commande.",
-  },
-  {
-    id: "paiement-livraison",
-    category: "PAIEMENT",
-    question: "Puis-je payer à la livraison ?",
-    answer:
-      "Oui, le paiement à la livraison est disponible pour les bijoux standards en stock. Pour les pièces personnalisées (gravure laser ou impression), un acompte Mobile Money sécurise le lancement en atelier et le solde se règle à la remise.",
-  },
-  {
-    id: "suivi-commande",
+    id: "comment-commander",
     category: "COMMANDE",
-    question: "Comment suivre l'avancement de ma commande sans appeler ?",
+    question: "Comment commander ?",
     answer:
-      "Rendez-vous sur la page Suivi (/suivi) avec votre référence (CMD-..., MET-... ou ECH-...) ou votre numéro de téléphone. Vous recevez également un SMS à chaque étape clé.",
+      "Choisissez votre bijou sur le site ou écrivez-nous sur WhatsApp. Nous validons ensemble le modèle, le texte et la taille avant de fabriquer.",
   },
   {
-    id: "taille-bague",
+    id: "propre-modele",
     category: "GRAVURE",
-    question: "Comment connaître ma taille de bague ou de bracelet ?",
+    question: "Puis-je faire fabriquer mon propre modèle ?",
     answer:
-      "Chaque fiche produit intègre un Guide des tailles interactif (tableau mm / diamètre + vidéo explicative rapide) juste à côté du choix de taille.",
+      "Oui. Envoyez une photo, un croquis ou une simple idée. Vous recevez un dessin et un prix.",
   },
   {
-    id: "rupture-alerte",
-    category: "COMMANDE",
-    question: "Un bijou est en rupture de stock : comment être prévenu ?",
+    id: "acier-solide",
+    category: "QUALITE",
+    question: "L'acier inoxydable, est-ce solide ?",
+    answer: "Oui. Il résiste bien à l'eau, à la transpiration et à l'usage quotidien.",
+  },
+  {
+    id: "et-le-dore",
+    category: "QUALITE",
+    question: "Et le doré ?",
     answer:
-      "Sur la fiche du bijou en rupture, laissez votre numéro dans « Me prévenir par SMS ». Dès que l'atelier remet la pièce en stock, vous recevez un SMS avec le lien direct.",
+      "C'est une couche dorée posée sur le métal. Elle dure plus longtemps si vous évitez parfum, crème, javel et frottements.",
+  },
+  {
+    id: "entretien-bijou",
+    category: "QUALITE",
+    question: "Comment entretenir mon bijou ?",
+    answer:
+      "Eau tiède, un peu de savon doux, puis un chiffon sec. Rangez chaque bijou à part pour éviter les rayures.",
+  },
+  {
+    id: "comment-payer",
+    category: "PAIEMENT",
+    question: "Comment payer ?",
+    answer:
+      "Pour tout bijou personnalisé, vous versez 70 % à la commande, par Orange Money ou MTN MoMo. La fabrication commence dès réception. À Yaoundé et Douala, vous payez les 30 % restants à la livraison. Pour les autres villes, vous les payez avant l'expédition (à confirmer). Un bijou non personnalisé peut être payé en entier à la livraison, à Yaoundé et Douala.",
+  },
+  {
+    id: "livraison-autres-villes",
+    category: "LIVRAISON",
+    question: "Livrez-vous hors de Yaoundé et Douala ?",
+    answer:
+      "Oui, nous expédions vers les autres villes. Les frais vous sont donnés avant de payer.",
+  },
+  {
+    id: "modifier-commande",
+    category: "COMMANDE",
+    question: "Puis-je modifier ma commande ?",
+    answer:
+      "Oui, tant que la fabrication n'a pas commencé. Écrivez-nous vite sur WhatsApp.",
+  },
+  {
+    id: "erreur-bijou",
+    category: "COMMANDE",
+    question: "Il y a une erreur sur mon bijou, que faire ?",
+    answer:
+      "Envoyez-nous une photo dès réception. Si l'erreur vient de nous, nous la corrigeons gratuitement. Notre service après-vente est gratuit.",
+  },
+  {
+    id: "echanger-bijou-grave",
+    category: "GRAVURE",
+    question: "Puis-je échanger un bijou gravé ?",
+    answer:
+      "Un bijou fabriqué à votre nom ne peut pas être revendu, il n'est donc pas repris, sauf erreur ou défaut de notre part.",
+  },
+  {
+    id: "carte-cadeau",
+    category: "COMMANDE",
+    question: "Comment marche la carte cadeau ?",
+    answer:
+      "Vous choisissez un montant de 5 000 à 100 000 FCFA. La personne l'utilise dans les 6 mois, renouvelables.",
   },
 ];
 
 export const PRODUCT_QUICK_FAQ: FaqItem[] = STORE_FAQ.filter((f) =>
-  ["etancheite-316l", "delais-livraison", "paiement-mobile-money", "taille-bague"].includes(f.id)
+  ["acier-solide", "et-le-dore", "comment-payer", "livraison-autres-villes"].includes(f.id)
 );

@@ -1,0 +1,25 @@
+# Dependencies & build outputs
+node_modules
+.next
+out
+build
+npm-debug.log*
+
+# Git & IDE
+.git
+.gitignore
+.vscode
+.idea
+*.md
+redme.txt
+
+# Environment & secrets (inject at runtime, never bake into image)
+.env
+.env.*
+!.env.example
+
+# Local dev uploads & temp files
+public/uploads/*
+!public/uploads/.gitkeep
+storage/uploads/*
+*.tsbuildinfo

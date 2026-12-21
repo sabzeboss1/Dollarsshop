@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Upload, Save, CheckCircle2, Plus, Trash2, Shield, Truck, Globe, Store } from "lucide-react";
+import { Upload, Save, CheckCircle2, Plus, Trash2, Shield, Truck, Globe, Store, Smartphone, Wrench } from "lucide-react";
 import { formatXaf } from "@/lib/utils";
 
 interface DeliveryZoneRow {
@@ -35,6 +35,7 @@ interface AuditLogRow {
 }
 
 interface SettingsFormProps {
+  initialTab?: "maison" | "paiement" | "livraison" | "seo" | "equipe";
   currentUserId: string;
   currentUserRole: StaffRoleType;
   initial: {
@@ -54,6 +55,18 @@ interface SettingsFormProps {
     gscVerification: string;
     gaMeasurementId: string;
     metaPixelId: string;
+    omMerchantCode: string;
+    omMerchantName: string;
+    omUssdTemplate: string;
+    momoMerchantCode: string;
+    momoMerchantName: string;
+    momoUssdTemplate: string;
+    paymentExpiryHours: number;
+    engravingDepositPercent: number;
+    requireDepositOnEngraving: boolean;
+    maintenanceMode: boolean;
+    maintenanceTitle: string;
+    maintenanceMessage: string;
   };
   zones: DeliveryZoneRow[];
   team: TeamMemberRow[];
@@ -61,6 +74,7 @@ interface SettingsFormProps {
 }
 
 export function SettingsFormClient({
+  initialTab = "maison",
   currentUserId,
   currentUserRole,
   initial,
@@ -69,7 +83,9 @@ export function SettingsFormClient({
   auditLogs = [],
 }: SettingsFormProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"maison" | "livraison" | "seo" | "equipe">("maison");
+  const [tab, setTab] = useState<"maison" | "paiement" | "livraison" | "seo" | "equipe">(
+    initialTab
+  );
 
   // Store settings state
   const [brandName, setBrandName] = useState(initial.brandName);
@@ -90,6 +106,24 @@ export function SettingsFormClient({
   const [gscVerification, setGscVerification] = useState(initial.gscVerification);
   const [gaMeasurementId, setGaMeasurementId] = useState(initial.gaMeasurementId);
   const [metaPixelId, setMetaPixelId] = useState(initial.metaPixelId);
+
+  // Mobile Money & Payment rules state
+  const [omMerchantCode, setOmMerchantCode] = useState(initial.omMerchantCode);
+  const [omMerchantName, setOmMerchantName] = useState(initial.omMerchantName);
+  const [omUssdTemplate, setOmUssdTemplate] = useState(initial.omUssdTemplate);
+  const [momoMerchantCode, setMomoMerchantCode] = useState(initial.momoMerchantCode);
+  const [momoMerchantName, setMomoMerchantName] = useState(initial.momoMerchantName);
+  const [momoUssdTemplate, setMomoUssdTemplate] = useState(initial.momoUssdTemplate);
+  const [paymentExpiryHours, setPaymentExpiryHours] = useState(initial.paymentExpiryHours);
+  const [engravingDepositPercent, setEngravingDepositPercent] = useState(
+    initial.engravingDepositPercent
+  );
+  const [requireDepositOnEngraving, setRequireDepositOnEngraving] = useState(
+    initial.requireDepositOnEngraving
+  );
+  const [maintenanceMode, setMaintenanceMode] = useState(initial.maintenanceMode);
+  const [maintenanceTitle, setMaintenanceTitle] = useState(initial.maintenanceTitle);
+  const [maintenanceMessage, setMaintenanceMessage] = useState(initial.maintenanceMessage);
 
   // Delivery Zone creation state
   const [newCity, setNewCity] = useState("");
@@ -157,6 +191,18 @@ export function SettingsFormClient({
           gscVerification,
           gaMeasurementId,
           metaPixelId,
+          omMerchantCode,
+          omMerchantName,
+          omUssdTemplate,
+          momoMerchantCode,
+          momoMerchantName,
+          momoUssdTemplate,
+          paymentExpiryHours: Number(paymentExpiryHours),
+          engravingDepositPercent: Number(engravingDepositPercent),
+          requireDepositOnEngraving,
+          maintenanceMode,
+          maintenanceTitle,
+          maintenanceMessage,
         }),
       });
       const data = await res.json();
@@ -263,6 +309,7 @@ export function SettingsFormClient({
       <div className="flex flex-wrap gap-2">
         {[
           { id: "maison" as const, label: "Logo & Maison", icon: Store },
+          { id: "paiement" as const, label: "Paiements Mobile Money", icon: Smartphone },
           { id: "livraison" as const, label: "Livraison & Options", icon: Truck },
           { id: "seo" as const, label: "SEO & Tracking", icon: Globe },
           { id: "equipe" as const, label: "Sécurité & Équipe", icon: Shield },
@@ -303,9 +350,248 @@ export function SettingsFormClient({
         </div>
       )}
 
+      {/* TAB 2: PAIEMENTS MOBILE MONEY (OM / MTN MoMo) */}
+      {tab === "paiement" && (
+        <form onSubmit={saveSettings} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Orange Money */}
+            <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif-title text-lg font-bold text-gray-900">
+                  Orange Money (OM)
+                </h2>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200">
+                  OM Cameroun
+                </span>
+              </div>
+
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Numéro ou Code marchand OM *</span>
+                <input
+                  type="text"
+                  value={omMerchantCode}
+                  onChange={(e) => setOmMerchantCode(e.target.value)}
+                  placeholder="Ex. 694577671 ou #150*..."
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg font-mono text-sm"
+                />
+              </label>
+
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Nom du titulaire / marchand</span>
+                <input
+                  type="text"
+                  value={omMerchantName}
+                  onChange={(e) => setOmMerchantName(e.target.value)}
+                  placeholder="DOLLARS BIJOUX SARL"
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                />
+              </label>
+
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Modèle de code USSD</span>
+                <input
+                  type="text"
+                  value={omUssdTemplate}
+                  onChange={(e) => setOmUssdTemplate(e.target.value)}
+                  placeholder="#150*47*{code}*{amount}#"
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg font-mono text-xs"
+                />
+                <span className="text-[11px] text-gray-500 mt-1 block">
+                  Aperçu pour 15 000 FCFA :{" "}
+                  <strong className="font-mono text-gray-900">
+                    {(omUssdTemplate || "#150*47*{code}*{amount}#")
+                      .replace("{code}", omMerchantCode || "694577671")
+                      .replace("{amount}", "15000")}
+                  </strong>
+                </span>
+              </label>
+            </div>
+
+            {/* MTN MoMo */}
+            <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif-title text-lg font-bold text-gray-900">
+                  MTN Mobile Money (MoMo)
+                </h2>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                  MTN MoMo
+                </span>
+              </div>
+
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Numéro ou Code marchand MoMo *</span>
+                <input
+                  type="text"
+                  value={momoMerchantCode}
+                  onChange={(e) => setMomoMerchantCode(e.target.value)}
+                  placeholder="Ex. 675429470"
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg font-mono text-sm"
+                />
+              </label>
+
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Nom du titulaire / marchand</span>
+                <input
+                  type="text"
+                  value={momoMerchantName}
+                  onChange={(e) => setMomoMerchantName(e.target.value)}
+                  placeholder="DOLLARS BIJOUX SARL"
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                />
+              </label>
+
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Modèle de code USSD</span>
+                <input
+                  type="text"
+                  value={momoUssdTemplate}
+                  onChange={(e) => setMomoUssdTemplate(e.target.value)}
+                  placeholder="*126*1*{code}*{amount}#"
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg font-mono text-xs"
+                />
+                <span className="text-[11px] text-gray-500 mt-1 block">
+                  Aperçu pour 15 000 FCFA :{" "}
+                  <strong className="font-mono text-gray-900">
+                    {(momoUssdTemplate || "*126*1*{code}*{amount}#")
+                      .replace("{code}", momoMerchantCode || "675429470")
+                      .replace("{amount}", "15000")}
+                  </strong>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          {/* Règles d'acompte et expiration */}
+          <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+            <h2 className="font-serif-title text-lg font-bold text-gray-900">
+              Règles d&rsquo;acompte &amp; délais de paiement
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <label className="block">
+                <span className="font-semibold text-gray-800">
+                  Acompte exigé sur bijou personnalisé (%)
+                </span>
+                <input
+                  type="number"
+                  min={10}
+                  max={100}
+                  value={engravingDepositPercent}
+                  onChange={(e) => setEngravingDepositPercent(Number(e.target.value))}
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold"
+                />
+                <span className="text-[11px] text-gray-500 mt-1 block">
+                  Par défaut : 70 % à la commande, 30 % à la livraison.
+                </span>
+              </label>
+
+              <label className="block">
+                <span className="font-semibold text-gray-800">
+                  Expiration commande non payée (heures)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={168}
+                  value={paymentExpiryHours}
+                  onChange={(e) => setPaymentExpiryHours(Number(e.target.value))}
+                  className="mt-1 w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold"
+                />
+                <span className="text-[11px] text-gray-500 mt-1 block">
+                  Passé ce délai sans justificatif, le stock peut être libéré en 1 clic.
+                </span>
+              </label>
+            </div>
+
+            <label className="inline-flex items-center gap-2.5 text-xs font-medium text-gray-800 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={requireDepositOnEngraving}
+                onChange={(e) => setRequireDepositOnEngraving(e.target.checked)}
+                className="w-4 h-4 rounded border-gray-300 accent-black"
+              />
+              <span>
+                Exiger le paiement Mobile Money (acompte) pour toute commande avec gravure /
+                personnalisation
+              </span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-white text-xs sm:text-sm font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50 cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            <span>{saving ? "Enregistrement..." : "Enregistrer les infos de paiement"}</span>
+          </button>
+        </form>
+      )}
+
       {/* TAB 1: MAISON & LOGO */}
       {tab === "maison" && (
         <form onSubmit={saveSettings} className="space-y-6">
+          {/* Mode Maintenance Control */}
+          <div
+            className={`border rounded-xl p-6 space-y-4 ${
+              maintenanceMode
+                ? "bg-amber-50 border-amber-300"
+                : "bg-white border-gray-200"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Wrench
+                  className={`w-5 h-5 ${maintenanceMode ? "text-amber-700" : "text-[#b58b38]"}`}
+                  strokeWidth={1.75}
+                />
+                <div>
+                  <h2 className="font-serif-title text-lg font-bold text-gray-900">
+                    Mode Maintenance de la boutique
+                  </h2>
+                  <p className="text-xs text-gray-600">
+                    Met temporairement la vitrine publique hors ligne. L&rsquo;espace{" "}
+                    <span className="font-mono font-semibold">/admin</span> reste toujours
+                    accessible.
+                  </p>
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none bg-white border border-gray-300 px-3.5 py-2 rounded-lg">
+                <input
+                  type="checkbox"
+                  checked={maintenanceMode}
+                  onChange={(e) => setMaintenanceMode(e.target.checked)}
+                  className="w-4 h-4 rounded accent-black cursor-pointer"
+                />
+                <span className="text-xs font-bold text-gray-900">
+                  {maintenanceMode ? "Maintenance ACTIVÉE" : "Boutique en ligne"}
+                </span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 pt-2 border-t border-gray-200/70">
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Titre affiché aux visiteurs</span>
+                <input
+                  type="text"
+                  value={maintenanceTitle}
+                  onChange={(e) => setMaintenanceTitle(e.target.value)}
+                  placeholder="Notre boutique fait peau neuve"
+                  className="mt-1 w-full bg-white px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                />
+              </label>
+              <label className="block text-xs">
+                <span className="font-semibold text-gray-800">Message affiché aux visiteurs</span>
+                <textarea
+                  rows={2}
+                  value={maintenanceMessage}
+                  onChange={(e) => setMaintenanceMessage(e.target.value)}
+                  className="mt-1 w-full bg-white px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                />
+              </label>
+            </div>
+          </div>
+
           <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
             <h2 className="font-serif-title text-lg font-bold text-gray-900">
               Logo officiel de la Maison

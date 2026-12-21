@@ -63,97 +63,115 @@ async function main() {
     });
   }
 
-  // 2. 10 Categories matching code.html
+  // 2. 12 Categories with official editorial copy
   const categoriesData = [
-    {
-      name: "Bagues",
-      slug: "bagues",
-      description: "Bagues contemporaines et chevalières en acier 316L et finitions dorées 18K.",
-      imageUrl: "/images/demo/cat-bagues.svg",
-      sortOrder: 1,
-      seoTitle: "Bagues & Chevalières en Acier 316L | Dollars Bijoux",
-      seoDescription: "Découvrez nos bagues et chevalières gravées en acier 316L inaltérable. Livraison rapide avec paiement à la livraison.",
-    },
-    {
-      name: "Chaînes de reins",
-      slug: "chaines-de-reins",
-      description: "Chaînes de reins fines et résistantes à l'eau en acier inoxydable 316L.",
-      imageUrl: "/images/demo/cat-chaines-reins.svg",
-      sortOrder: 2,
-      seoTitle: "Chaînes de reins en Acier 316L | Dollars Bijoux",
-      seoDescription: "Collection de chaînes de reins élégantes et inaltérables en acier 316L doré ou argenté.",
-    },
     {
       name: "Chaînes",
       slug: "chaines",
-      description: "Chaînes maille corde, cubaine et figaro en acier 316L et placage or 18K.",
+      description: "Votre prénom, celui de votre enfant ou un symbole qui vous ressemble, argenté ou doré.",
       imageUrl: "/images/demo/cat-chaines.svg",
-      sortOrder: 3,
-      seoTitle: "Chaînes Homme & Femme Or 18K et Acier 316L | Dollars Bijoux",
-      seoDescription: "Chaînes inaltérables maille corde et mailles classiques. Qualité joaillerie et paiement à la livraison.",
-    },
-    {
-      name: "Alliances de mariage",
-      slug: "alliances-de-mariage",
-      description: "Alliances duo et bagues de mariage avec gravure intérieure offerte en atelier.",
-      imageUrl: "/images/demo/cat-alliances.svg",
-      sortOrder: 4,
-      seoTitle: "Alliances de Mariage Gravées | Dollars Bijoux",
-      seoDescription: "Alliances de mariage durables avec gravure personnalisée en atelier. Paiement à la livraison.",
-    },
-    {
-      name: "Bagues de fiançailles",
-      slug: "bagues-de-fiancailles",
-      description: "Solitaires et bagues de fiançailles serties pour sublimer vos demandes.",
-      imageUrl: "/images/demo/cat-fiancailles.svg",
-      sortOrder: 5,
-      seoTitle: "Bagues de Fiançailles & Solitaires | Dollars Bijoux",
-      seoDescription: "Bagues de fiançailles élégantes livrées en écrin velours. Fabrication soignée et livraison sécurisée.",
-    },
-    {
-      name: "Boucles d'oreilles",
-      slug: "boucles-d-oreilles",
-      description: "Créoles, puces et pendantes hypoallergéniques en acier 316L.",
-      imageUrl: "/images/demo/cat-boucles.svg",
-      sortOrder: 6,
-      seoTitle: "Boucles d'oreilles Acier 316L Hypoallergéniques | Dollars Bijoux",
-      seoDescription: "Boucles d'oreilles résistantes à l'eau en acier chirurgical 316L et dorure 18K.",
-    },
-    {
-      name: "Chevillières",
-      slug: "chevillieres",
-      description: "Bracelets de cheville raffinés et ajustables conçus pour durer.",
-      imageUrl: "/images/demo/cat-chevillieres.svg",
-      sortOrder: 7,
-      seoTitle: "Chevillières Acier Inoxydable 316L | Dollars Bijoux",
-      seoDescription: "Chevillières dorées et argentées résistantes à l'eau, livrées rapidement.",
+      sortOrder: 1,
+      seoTitle: "Chaînes Prénom & Acier 316L | Dollars Bijoux",
+      seoDescription: "Votre prénom, celui de votre enfant ou un symbole qui vous ressemble, argenté ou doré.",
     },
     {
       name: "Gourmettes",
       slug: "gourmettes",
-      description: "Gourmettes personnalisables gravées au laser avec prénom ou date.",
+      description: "Une plaque, un prénom, une date. Pour homme, femme et enfant.",
       imageUrl: "/images/demo/cat-gourmettes.svg",
+      sortOrder: 2,
+      seoTitle: "Gourmettes Gravées Homme, Femme & Enfant | Dollars Bijoux",
+      seoDescription: "Une plaque, un prénom, une date. Pour homme, femme et enfant.",
+    },
+    {
+      name: "Bagues",
+      slug: "bagues",
+      description: "Fines, larges ou gravées, à porter seules ou à superposer.",
+      imageUrl: "/images/demo/cat-bagues.svg",
+      sortOrder: 3,
+      seoTitle: "Bagues en Acier 316L & Or | Dollars Bijoux",
+      seoDescription: "Fines, larges ou gravées, à porter seules ou à superposer.",
+    },
+    {
+      name: "Chevalières",
+      slug: "chevalieres",
+      description: "Initiales, blason ou emblème : une bague qui dit qui vous êtes.",
+      imageUrl: "/images/demo/cat-chevillieres.svg",
+      sortOrder: 4,
+      seoTitle: "Chevalières Gravées Initiales & Blason | Dollars Bijoux",
+      seoDescription: "Initiales, blason ou emblème : une bague qui dit qui vous êtes.",
+    },
+    {
+      name: "Boucles d'oreilles",
+      slug: "boucles-d-oreilles",
+      description: "Discrètes ou découpées à votre prénom, à assortir à votre chaîne.",
+      imageUrl: "/images/demo/cat-boucles.svg",
+      sortOrder: 5,
+      seoTitle: "Boucles d'oreilles Prénom & Acier 316L | Dollars Bijoux",
+      seoDescription: "Discrètes ou découpées à votre prénom, à assortir à votre chaîne.",
+    },
+    {
+      name: "Chaînes de reins",
+      slug: "chaines-de-reins",
+      description: "Ajustées à votre taille, simples ou personnalisées.",
+      imageUrl: "/images/demo/cat-chaines-reins.svg",
+      sortOrder: 6,
+      seoTitle: "Chaînes de reins personnalisées | Dollars Bijoux",
+      seoDescription: "Ajustées à votre taille, simples ou personnalisées.",
+    },
+    {
+      name: "Bagues de fiançailles",
+      slug: "bagues-de-fiancailles",
+      description: "Le bijou de la grande question. Nous vous aidons à trouver la bonne taille.",
+      imageUrl: "/images/demo/cat-fiancailles.svg",
+      sortOrder: 7,
+      seoTitle: "Bagues de Fiançailles & Solitaires | Dollars Bijoux",
+      seoDescription: "Le bijou de la grande question. Nous vous aidons à trouver la bonne taille.",
+    },
+    {
+      name: "Alliances de mariage",
+      slug: "alliances-de-mariage",
+      description: "En acier, en tungstène ou en or 18 carats, à vos prénoms et à votre date.",
+      imageUrl: "/images/demo/cat-alliances.svg",
       sortOrder: 8,
-      seoTitle: "Gourmettes Gravées Homme & Femme | Dollars Bijoux",
-      seoDescription: "Gourmettes impériales et mailles gourmettes en acier 316L doré avec gravure sur mesure.",
+      seoTitle: "Alliances de Mariage Gravées | Dollars Bijoux",
+      seoDescription: "En acier, en tungstène ou en or 18 carats, à vos prénoms et à votre date.",
     },
     {
       name: "Montres",
       slug: "montres",
-      description: "Montres habillées et chronographes en acier brossé avec option gravure au dos.",
+      description: "Une montre à offrir pour une occasion qui compte.",
       imageUrl: "/images/demo/cat-montres.svg",
       sortOrder: 9,
       seoTitle: "Montres Acier & Coffrets Horlogerie | Dollars Bijoux",
-      seoDescription: "Montres élégantes pour homme et femme, gravure personnalisée possible au boîtier.",
+      seoDescription: "Une montre à offrir pour une occasion qui compte.",
     },
     {
-      name: "Packs complets",
+      name: "Ensembles assortis",
       slug: "packs-complets",
-      description: "Coffrets cadeaux duo et parures complètes prêts à offrir.",
+      description: "Chaîne, gourmette, bague et boucles coordonnées, à offrir ou à s'offrir.",
       imageUrl: "/images/demo/cat-packs.svg",
       sortOrder: 10,
-      seoTitle: "Packs Complets & Coffrets Cadeaux Bijoux | Dollars Bijoux",
-      seoDescription: "Coffrets duo et parures assorties présentés en écrin velours. Idéal pour cadeaux et cérémonies.",
+      seoTitle: "Ensembles Assortis & Coffrets Cadeaux | Dollars Bijoux",
+      seoDescription: "Chaîne, gourmette, bague et boucles coordonnées, à offrir ou à s'offrir.",
+    },
+    {
+      name: "Médaillons gravés",
+      slug: "medaillons-graves",
+      description: "Rond, cœur, croix ou étoile : un vœu à garder sur soi.",
+      imageUrl: "/images/demo/cat-chaines.svg",
+      sortOrder: 11,
+      seoTitle: "Médaillons Gravés Personnalisés | Dollars Bijoux",
+      seoDescription: "Rond, cœur, croix ou étoile : un vœu à garder sur soi.",
+    },
+    {
+      name: "Cartes cadeaux DB-CARD",
+      slug: "cartes-cadeaux-db-card",
+      description: "De 5 000 à 100 000 FCFA. Vous offrez, la personne choisit.",
+      imageUrl: "/images/demo/cat-packs.svg",
+      sortOrder: 12,
+      seoTitle: "Cartes Cadeaux DB-CARD | Dollars Bijoux",
+      seoDescription: "De 5 000 à 100 000 FCFA. Vous offrez, la personne choisit.",
     },
   ];
 
@@ -167,55 +185,55 @@ async function main() {
     categoryMap[cat.slug] = created.id;
   }
 
-  // 3. 4 Professions matching code.html
+  // 3. 4 Professions with official editorial copy
   const professionsData = [
     {
       name: "Santé & Médecine",
       slug: "sante-medecine",
-      badgeLabel: "ORDRE MÉDICAL",
+      badgeLabel: "Soigner",
       description:
-        "Médecins, chirurgiens, pharmaciens. Caducée et symboles de serment en acier 316L et or.",
+        "Médecins, infirmiers, pharmaciens, sages-femmes. Le caducée ou votre spécialité, avec votre nom.",
       imageUrl: "/images/demo/prof-sante.svg",
       sortOrder: 1,
       seoTitle: "Bijoux Médecins, Pharmaciens & Santé (Caducée) | Dollars Bijoux",
       seoDescription:
-        "Chevalières, pendentifs caducée et boutons de manchette gravés pour médecins, chirurgiens et pharmaciens. Commande unitaire ou promotion.",
+        "Médecins, infirmiers, pharmaciens, sages-femmes. Le caducée ou votre spécialité, avec votre nom.",
     },
     {
       name: "Droit & Justice",
       slug: "droit-justice",
-      badgeLabel: "BARREAU & NOTARIAT",
+      badgeLabel: "Défendre",
       description:
-        "Avocats, magistrats, notaires. Balance de Thémis et sceaux officiels gravés.",
+        "Avocats, magistrats, notaires, huissiers. La balance, le glaive ou vos initiales.",
       imageUrl: "/images/demo/prof-droit.svg",
       sortOrder: 2,
-      seoTitle: "Bijoux Avocats, Magistrats & Notaires (Balance de Thémis) | Dollars Bijoux",
+      seoTitle: "Bijoux Avocats, Magistrats & Notaires | Dollars Bijoux",
       seoDescription:
-        "Boutons de manchette, chevalières et pendentifs Balance de Thémis gravés en atelier pour les professionnels du droit.",
+        "Avocats, magistrats, notaires, huissiers. La balance, le glaive ou vos initiales.",
     },
     {
       name: "Ingénieurs & Architectes",
       slug: "ingenieurs-architectes",
-      badgeLabel: "GÉNIE & CONCEPTION",
+      badgeLabel: "Bâtir",
       description:
-        "Bâtisseurs, géomètres, designers. Compas, équerres et précision technique.",
+        "Génie civil, mécanique, architecture, topographie. Compas, équerre ou engrenage.",
       imageUrl: "/images/demo/prof-ingenieurs.svg",
       sortOrder: 3,
-      seoTitle: "Bijoux Ingénieurs & Architectes (Compas & Équerre) | Dollars Bijoux",
+      seoTitle: "Bijoux Ingénieurs & Architectes | Dollars Bijoux",
       seoDescription:
-        "Médaillons, chevalières et accessoires gravés aux symboles du génie civil, de l'architecture et de l'ingénierie.",
+        "Génie civil, mécanique, architecture, topographie. Compas, équerre ou engrenage.",
     },
     {
-      name: "Forces de Défense & Armées",
+      name: "Défense & Sécurité",
       slug: "forces-de-defense-armees",
-      badgeLabel: "HONNEUR & PRESTIGE",
+      badgeLabel: "Servir",
       description:
-        "Officiers, promotions militaires et vétérans. Chevalières héraldiques et insignes d'honneur.",
+        "Militaires, gendarmes, policiers, vétérans. Nom, promotion ou devise sur votre chevalière.",
       imageUrl: "/images/demo/prof-armees.svg",
       sortOrder: 4,
-      seoTitle: "Chevalières Militaires & Promotions Armées | Dollars Bijoux",
+      seoTitle: "Chevalières Défense & Sécurité | Dollars Bijoux",
       seoDescription:
-        "Chevalières héraldiques, insignes de promotion et coffrets honorifiques gravés pour officiers et corps armés.",
+        "Militaires, gendarmes, policiers, vétérans. Nom, promotion ou devise sur votre chevalière.",
     },
   ];
 
@@ -229,13 +247,13 @@ async function main() {
     professionMap[prof.slug] = created.id;
   }
 
-  // 4. 5 Corporate Categories matching code.html
+  // 4. 5 Corporate Categories with official editorial copy
   const corporateData = [
     {
       name: "Pin's & insignes",
       slug: "pins-insignes",
       description:
-        "Pin's de revers, insignes d'ancienneté et blasons institutionnels découpés et gravés avec précision.",
+        "Votre logo à la boutonnière, pour vos équipes, vos anniversaires et vos événements.",
       minQty: 30,
       imageUrl: "/images/demo/corp-pins.svg",
       sortOrder: 1,
@@ -244,7 +262,7 @@ async function main() {
       name: "Boutons de manchette",
       slug: "boutons-de-manchette",
       description:
-        "Boutons de manchette corporate gravés au logo de votre organisation, livrés en écrin individuel.",
+        "Un cadeau sobre pour vos cadres et vos partenaires, gravé à votre logo.",
       minQty: 20,
       imageUrl: "/images/demo/corp-manchettes.svg",
       sortOrder: 2,
@@ -253,7 +271,7 @@ async function main() {
       name: "Porte-clés gravés",
       slug: "porte-cles-graves",
       description:
-        "Porte-clés métalliques haut de gamme en acier 316L avec marquage laser permanent recto/verso.",
+        "Utile tous les jours, donc vu tous les jours. Gravure sur une ou deux faces.",
       minQty: 50,
       imageUrl: "/images/demo/corp-porte-cles.svg",
       sortOrder: 3,
@@ -261,8 +279,7 @@ async function main() {
     {
       name: "Médailles & trophées",
       slug: "medailles-trophees",
-      description:
-        "Médailles honorifiques, distinctions de mérite et trophées protocolaires fabriqués en atelier.",
+      description: "Pour féliciter, remercier ou marquer une étape.",
       minQty: 15,
       imageUrl: "/images/demo/corp-medailles.svg",
       sortOrder: 4,
@@ -271,7 +288,7 @@ async function main() {
       name: "Coffrets cadeaux",
       slug: "coffrets-cadeaux",
       description:
-        "Coffrets protocolaires personnalisés pour dirigeants, partenaires stratégiques et cérémonies officielles.",
+        "Plusieurs pièces réunies, prêtes à remettre à vos invités et partenaires.",
       minQty: 15,
       imageUrl: "/images/demo/corp-coffrets.svg",
       sortOrder: 5,
@@ -289,12 +306,12 @@ async function main() {
   // 5. Demo Products (4 exact New Arrivals from code.html + 8 catalog & profession items)
   const productsData = [
     {
-      name: "Gourmette Impériale Dorée",
+      name: "Gourmette Impériale dorée",
       slug: "gourmette-imperiale-doree",
       sku: "DB-GRM-001",
-      badge: "NOUVEAUTÉ",
+      badge: "Nouveauté",
       material: "Acier 316L doré or 18K",
-      shortDesc: "Gourmette maille épaisse polie miroir en acier chirurgical 316L doré, résistante à l'eau.",
+      shortDesc: "Une plaque à graver : un prénom, une date, un mot qui compte.",
       description:
         "Façonnée en acier inoxydable 316L avec finition dorée haute tenue, la Gourmette Impériale Dorée allie présence affirmée et confort quotidien. Fermoir sécurisé et gravure laser personnalisée disponible dans notre atelier.",
       priceXaf: 18500,
@@ -311,9 +328,9 @@ async function main() {
       name: "Chevalière Sceau Héraldique",
       slug: "chevaliere-sceau-heraldique",
       sku: "DB-BAG-002",
-      badge: "ACIER PUR",
+      badge: "Acier inoxydable",
       material: "Acier 316L massif",
-      shortDesc: "Chevalière massive gravée en relief, symbole de distinction et d'héritage.",
+      shortDesc: "Un plateau large à graver : initiales, blason familial ou symbole de votre choix.",
       description:
         "Usinée dans un bloc d'acier 316L inaltérable, la Chevalière Sceau Héraldique offre une gravure profonde aux contours nets. Idéale pour un port quotidien ou comme pièce de distinction personnalisable à vos initiales ou blason.",
       priceXaf: 12500,
@@ -327,12 +344,12 @@ async function main() {
       image: "/images/demo/chevaliere-sceau.svg",
     },
     {
-      name: "Duo Cœur Aimanté Velours",
+      name: "Duo Cœur Aimanté",
       slug: "duo-coeur-aimante-velours",
       sku: "DB-PCK-003",
-      badge: "COFFRET DUO",
+      badge: "Coffret duo",
       material: "Acier 316L & Écrin velours",
-      shortDesc: "Coffret 2 pièces assorties livré dans son écrin velours bordeaux prêt à offrir.",
+      shortDesc: "Deux cœurs qui s’attirent, un pour chacun. Présentés en coffret velours, prêts à offrir.",
       description:
         "Pensé pour célébrer un lien unique, le Duo Cœur Aimanté rassemble deux créations assorties en acier 316L dans un écrin velours élégant. Gravure de prénoms ou date commémorative disponible en option.",
       priceXaf: 22000,

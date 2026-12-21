@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: `${config.brandName || SITE_NAME} | ${SITE_TAGLINE}`,
+      default: "Dollars Bijoux : bijoux personnalisés au Cameroun",
       template: `%s | ${config.brandName || SITE_NAME}`,
     },
     description: SITE_DESCRIPTION,
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: "fr_FR",
       siteName: config.brandName || SITE_NAME,
-      title: `${config.brandName || SITE_NAME} | ${SITE_TAGLINE}`,
+      title: "Dollars Bijoux : bijoux personnalisés au Cameroun",
       description: SITE_DESCRIPTION,
     },
     robots: {
@@ -54,8 +54,15 @@ export default async function RootLayout({
   const config = await getStoreConfig();
 
   return (
-    <html lang="fr" className={`${inter.variable} ${playfair.variable} scroll-smooth`}>
-      <body className="bg-white text-gray-900 min-h-screen flex flex-col antialiased selection:bg-[#c59a3f] selection:text-white">
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${inter.variable} ${playfair.variable} scroll-smooth`}
+    >
+      <body
+        suppressHydrationWarning
+        className="bg-white text-gray-900 min-h-screen flex flex-col antialiased selection:bg-[#c59a3f] selection:text-white"
+      >
         {children}
 
         {config.gaMeasurementId && (

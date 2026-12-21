@@ -1,5 +1,8 @@
 "use client";
 
+import { BulkDeleteBar } from "./BulkDeleteBar";
+import { useBulkSelect } from "./useBulkSelect";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageSquare, CheckCircle2, Copy, Check, Bell } from "lucide-react";
@@ -61,6 +64,12 @@ export function SmsQueueClient({
     }
   };
 
+  const bulk = useBulkSelect(
+    "smsMessages",
+    filtered.map((m) => m.id),
+    "SMS"
+  );
+
   return (
     <div className="space-y-6">
       {/* Stock Alert Demand Summary */}
@@ -116,6 +125,18 @@ export function SmsQueueClient({
         ))}
       </div>
 
+      <BulkDeleteBar
+        totalCount={filtered.length}
+        selectedCount={bulk.selectedIds.length}
+        allSelected={bulk.allSelected}
+        busy={bulk.busy}
+        onToggleAll={bulk.toggleAll}
+        onClear={bulk.clear}
+        onDelete={bulk.deleteSelected}
+        feedback={bulk.feedback}
+        itemLabel="SMS"
+      />
+
       {filtered.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-500">
           Aucun SMS dans cette file.
@@ -125,8 +146,17 @@ export function SmsQueueClient({
           {filtered.map((m) => (
             <div
               key={m.id}
-              className="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+              className={`bg-white border rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${
+                bulk.isSelected(m.id) ? "border-black bg-[#fcf6e8]/40" : "border-gray-200"
+              }`}
             >
+              <input
+                type="checkbox"
+                checked={bulk.isSelected(m.id)}
+                onChange={() => bulk.toggleOne(m.id)}
+                aria-label={`Sélectionner le SMS pour ${m.phone}`}
+                className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer shrink-0"
+              />
               <div className="space-y-1.5 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-bold text-gray-900">{m.phone}</span>

@@ -1,5 +1,8 @@
 "use client";
 
+import { BulkDeleteBar } from "./BulkDeleteBar";
+import { useBulkSelect } from "./useBulkSelect";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -134,6 +137,12 @@ export function QuotesTableClient({ quotes }: { quotes: AdminQuoteRow[] }) {
     }
     return q.requestType === "DEVIS" || q.requestType === "DEVIS_ET_ECHANTILLON";
   });
+
+  const bulk = useBulkSelect(
+    "quotes",
+    filtered.map((q) => q.id),
+    "devis"
+  );
 
   const handleStatusChange = async (id: string, status: string) => {
     setUpdatingId(id);
@@ -271,6 +280,18 @@ export function QuotesTableClient({ quotes }: { quotes: AdminQuoteRow[] }) {
         ))}
       </div>
 
+      <BulkDeleteBar
+        totalCount={filtered.length}
+        selectedCount={bulk.selectedIds.length}
+        allSelected={bulk.allSelected}
+        busy={bulk.busy}
+        onToggleAll={bulk.toggleAll}
+        onClear={bulk.clear}
+        onDelete={bulk.deleteSelected}
+        feedback={bulk.feedback}
+        itemLabel="dossier"
+      />
+
       {filtered.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-500">
           Aucune demande corporate dans cette vue.
@@ -285,11 +306,20 @@ export function QuotesTableClient({ quotes }: { quotes: AdminQuoteRow[] }) {
             return (
               <div
                 key={q.id}
-                className="bg-white border border-gray-200 rounded-xl p-5 space-y-4"
+                className={`bg-white border rounded-xl p-5 space-y-4 ${
+                  bulk.isSelected(q.id) ? "border-black bg-[#fcf6e8]/40" : "border-gray-200"
+                }`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
                   <div className="space-y-2.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={bulk.isSelected(q.id)}
+                        onChange={() => bulk.toggleOne(q.id)}
+                        aria-label={`Sélectionner ${q.reference}`}
+                        className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                      />
                       <span className="font-mono text-xs font-bold bg-[#141414] text-[#d7aa52] px-2.5 py-0.5 rounded">
                         {q.reference}
                       </span>

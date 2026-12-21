@@ -15,7 +15,7 @@ async function check(path, expectedSnippets = []) {
 }
 
 async function main() {
-  await check("/", ["Dollars Bijoux - DB industrie", "application/ld+json", "JewelryStore"]);
+  await check("/", ["Votre nom, votre histoire, votre bijou", "application/ld+json", "JewelryStore"]);
   await check("/catalogue", ["Catalogue", "Gourmette Impériale Dorée"]);
   await check("/categories/bagues", ["Bagues", "BreadcrumbList"]);
   await check("/metiers/sante-medecine", ["Santé", "Configurer votre dossier de distinction"]);

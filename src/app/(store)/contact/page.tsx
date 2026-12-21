@@ -1,82 +1,121 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Phone, Mail, MapPin, Building2 } from "lucide-react";
+import { Phone, Mail, MapPin, Building2, Clock } from "lucide-react";
 import { buildWhatsAppLink } from "@/lib/utils";
 import { getStoreConfig } from "@/lib/settings";
+import { ContactFormClient } from "@/components/store/ContactFormClient";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Contact — Atelier & Service Client",
+  title: "Contact — Parlons de votre bijou | Dollars Bijoux",
   description:
-    "Contactez Dollars Bijoux - DB Industrie pour une commande particulière, une gravure personnalisée ou un échantillon corporate.",
+    "Contactez Dollars Bijoux sur WhatsApp, par téléphone ou à notre boutique de Yaoundé. À Douala, nous recevons sur rendez-vous.",
   alternates: { canonical: "/contact" },
 };
 
-export default async function ContactPage() {
-  const config = await getStoreConfig();
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ objet?: string }>;
+}) {
+  const [config, params] = await Promise.all([getStoreConfig(), searchParams]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <div className="mb-10">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-10">
+      <div>
         <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-2">
-          ATELIER &amp; SERVICE CLIENT
+          CONTACT
         </p>
         <h1 className="font-serif-title text-3xl sm:text-4xl font-bold text-gray-900">
-          Nous contacter
+          Parlons de votre bijou
         </h1>
-        <p className="text-sm text-gray-600 mt-2 max-w-2xl">
-          Une question sur une taille, une gravure ou une livraison ? Notre équipe vous accompagne
-          rapidement.
+        <p className="text-sm sm:text-base text-gray-600 mt-2 max-w-2xl leading-relaxed">
+          Le plus rapide, c&rsquo;est WhatsApp. Vous pouvez aussi nous appeler ou passer à la
+          boutique de Yaoundé. À Douala, nous recevons sur rendez-vous.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <Phone className="w-5 h-5 text-[#c59a3f] mb-3" strokeWidth={1.75} />
-          <h2 className="text-sm font-bold text-gray-900">Téléphone &amp; WhatsApp</h2>
-          <p className="text-xs font-semibold text-gray-800 mt-1">{config.contactPhone}</p>
-          <p className="text-xs text-gray-500 mt-1">
-            Commandes particuliers et suivi de livraison.
-          </p>
-          <a
-            href={buildWhatsAppLink(
-              "Bonjour Dollars Bijoux, j'aimerais obtenir un renseignement.",
-              config.whatsappNumber
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-4 text-xs font-semibold text-gray-900 hover:text-[#b58b38] underline"
-          >
-            Démarrer une conversation WhatsApp →
-          </a>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        {/* Form */}
+        <div className="lg:col-span-7">
+          <ContactFormClient
+            whatsappNumber={config.whatsappNumber}
+            initialSubject={params.objet}
+          />
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <Mail className="w-5 h-5 text-[#c59a3f] mb-3" strokeWidth={1.75} />
-          <h2 className="text-sm font-bold text-gray-900">Service Commercial</h2>
-          <p className="text-xs font-semibold text-gray-800 mt-1">{config.contactEmail}</p>
-          <p className="text-xs text-gray-500 mt-3">Réponse sous 24h ouvrées.</p>
-        </div>
+        {/* Direct coordinates */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+              <Phone className="w-4 h-4 text-[#b58b38]" strokeWidth={1.75} />
+              <span>WhatsApp &amp; appels</span>
+            </div>
+            <p className="text-xs text-gray-700">
+              <strong className="text-gray-900">Yaoundé :</strong> 694 57 76 71 · 675 42 94 70
+            </p>
+            <p className="text-xs text-gray-700">
+              <strong className="text-gray-900">Douala :</strong> 698 63 73 47
+            </p>
+            <a
+              href={buildWhatsAppLink(
+                "Bonjour Dollars Bijoux, je souhaite parler de mon bijou.",
+                config.whatsappNumber
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block pt-1 text-xs font-semibold text-gray-900 hover:text-[#b58b38] underline"
+            >
+              Écrire sur WhatsApp →
+            </a>
+          </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <MapPin className="w-5 h-5 text-[#c59a3f] mb-3" strokeWidth={1.75} />
-          <h2 className="text-sm font-bold text-gray-900">Atelier &amp; Expéditions</h2>
-          <p className="text-xs font-semibold text-gray-800 mt-1">{config.atelierCity}</p>
-          <p className="text-xs text-gray-500 mt-1">{config.deliveryNote}</p>
+          <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+              <MapPin className="w-4 h-4 text-[#b58b38]" strokeWidth={1.75} />
+              <span>Où nous trouver</span>
+            </div>
+            <p className="text-xs text-gray-700 leading-relaxed">
+              <strong className="text-gray-900">Yaoundé :</strong> Carrefour Intendance, avenue
+              Kennedy, montée Camer-co, immeuble Double-T Créative.
+            </p>
+            <p className="text-xs text-gray-700 leading-relaxed">
+              <strong className="text-gray-900">Douala (sur rendez-vous) :</strong> Logpom, à notre
+              unité de production, uniquement sur rendez-vous. Écrivez-nous au 698 63 73 47.
+            </p>
+          </div>
+
+          <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-5 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+              <Mail className="w-4 h-4 text-[#b58b38]" strokeWidth={1.75} />
+              <span>E-mail &amp; Horaires</span>
+            </div>
+            <p className="text-xs text-gray-700">
+              <a
+                href="mailto:direction@dollarsbijoux.com"
+                className="font-semibold text-gray-900 hover:text-[#b58b38]"
+              >
+                direction@dollarsbijoux.com
+              </a>
+            </p>
+            <p className="text-xs text-gray-600 inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#b58b38]" />
+              <span>Lundi à vendredi : 9h à 17h · Samedi : 9h à 16h</span>
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="mt-10 bg-[#faf8f5] border border-gray-200 rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-[#faf8f5] border border-gray-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-start gap-3">
           <Building2 className="w-5 h-5 text-[#b58b38] shrink-0 mt-0.5" strokeWidth={1.75} />
           <div>
             <h2 className="text-sm font-bold text-gray-900">
-              Vous représentez une entreprise, une institution ou une promotion ?
+              Vous commandez pour une entreprise, une institution ou une promotion ?
             </h2>
             <p className="text-xs text-gray-600 mt-1">
-              Utilisez notre portail dédié pour demander un échantillon physique ou un devis
-              corporate.
+              Demandez un échantillon ou un devis sur notre page dédiée aux entreprises.
             </p>
           </div>
         </div>
@@ -84,7 +123,7 @@ export default async function ContactPage() {
           href="/corporate"
           className="shrink-0 bg-black hover:bg-neutral-800 text-white text-xs font-medium px-5 py-3 rounded-lg transition text-center"
         >
-          Espace Corporate
+          Espace Entreprises
         </Link>
       </div>
     </div>

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Trash2, Plus, Pencil, Upload, X } from "lucide-react";
 import { slugify } from "@/lib/utils";
+import { BulkDeleteBar } from "./BulkDeleteBar";
+import { useBulkSelect } from "./useBulkSelect";
 
 export interface CategoryRow {
   id: string;
@@ -116,12 +118,39 @@ export function CategoriesManagerClient({ categories }: { categories: CategoryRo
     router.refresh();
   };
 
+  const bulk = useBulkSelect(
+    "categories",
+    categories.map((c) => c.id),
+    "catégorie"
+  );
+
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-      <div className="xl:col-span-2 bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="xl:col-span-2 space-y-3">
+        <BulkDeleteBar
+          totalCount={categories.length}
+          selectedCount={bulk.selectedIds.length}
+          allSelected={bulk.allSelected}
+          busy={bulk.busy}
+          onToggleAll={bulk.toggleAll}
+          onClear={bulk.clear}
+          onDelete={bulk.deleteSelected}
+          feedback={bulk.feedback}
+          itemLabel="catégorie"
+        />
+        <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-gray-200 bg-[#faf8f5] text-gray-600 uppercase tracking-wider text-[10px]">
+              <th className="py-3.5 pl-4 pr-2 w-10">
+                <input
+                  type="checkbox"
+                  checked={categories.length > 0 && bulk.allSelected}
+                  onChange={bulk.toggleAll}
+                  aria-label="Tout sélectionner"
+                  className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                />
+              </th>
               <th className="py-3.5 px-4">Ordre</th>
               <th className="py-3.5 px-4">Catégorie</th>
               <th className="py-3.5 px-4">URL SEO</th>
@@ -134,9 +163,18 @@ export function CategoriesManagerClient({ categories }: { categories: CategoryRo
               <tr
                 key={cat.id}
                 className={`hover:bg-[#faf8f5]/70 transition ${
-                  editingId === cat.id ? "bg-[#fcf6e8]/60" : ""
+                  editingId === cat.id || bulk.isSelected(cat.id) ? "bg-[#fcf6e8]/60" : ""
                 }`}
               >
+                <td className="py-3 pl-4 pr-2">
+                  <input
+                    type="checkbox"
+                    checked={bulk.isSelected(cat.id)}
+                    onChange={() => bulk.toggleOne(cat.id)}
+                    aria-label={`Sélectionner ${cat.name}`}
+                    className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                  />
+                </td>
                 <td className="py-3 px-4 text-gray-500 font-semibold">{cat.sortOrder}</td>
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-3">
@@ -185,6 +223,7 @@ export function CategoriesManagerClient({ categories }: { categories: CategoryRo
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <form

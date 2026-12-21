@@ -1,5 +1,8 @@
 "use client";
 
+import { BulkDeleteBar } from "./BulkDeleteBar";
+import { useBulkSelect } from "./useBulkSelect";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, XCircle, ExternalLink, Clock, RefreshCw } from "lucide-react";
@@ -71,6 +74,12 @@ export function PaymentsQueueClient({ payments }: { payments: AdminPaymentRow[] 
     }
   };
 
+  const bulk = useBulkSelect(
+    "payments",
+    filtered.map((p) => p.id),
+    "paiement"
+  );
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -122,6 +131,18 @@ export function PaymentsQueueClient({ payments }: { payments: AdminPaymentRow[] 
         </div>
       )}
 
+      <BulkDeleteBar
+        totalCount={filtered.length}
+        selectedCount={bulk.selectedIds.length}
+        allSelected={bulk.allSelected}
+        busy={bulk.busy}
+        onToggleAll={bulk.toggleAll}
+        onClear={bulk.clear}
+        onDelete={bulk.deleteSelected}
+        feedback={bulk.feedback}
+        itemLabel="paiement"
+      />
+
       {filtered.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-500">
           Aucun paiement dans cette vue.
@@ -131,10 +152,19 @@ export function PaymentsQueueClient({ payments }: { payments: AdminPaymentRow[] 
           {filtered.map((p) => (
             <div
               key={p.id}
-              className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+              className={`bg-white border rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${
+                bulk.isSelected(p.id) ? "border-black bg-[#fcf6e8]/40" : "border-gray-200"
+              }`}
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={bulk.isSelected(p.id)}
+                    onChange={() => bulk.toggleOne(p.id)}
+                    aria-label={`Sélectionner le paiement ${p.targetReference}`}
+                    className="w-4 h-4 rounded border-gray-300 accent-black cursor-pointer"
+                  />
                   <span className="font-mono text-xs font-bold bg-[#141414] text-[#d7aa52] px-2.5 py-0.5 rounded">
                     {p.targetReference}
                   </span>

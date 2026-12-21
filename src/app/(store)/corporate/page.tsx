@@ -12,9 +12,9 @@ import { getStoreConfig } from "@/lib/settings";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Espace Corporate DB Industrie | Échantillons, Devis & Orfèvrerie B2B",
+  title: "Entreprises — Vos cadeaux d'entreprise, à votre logo | Dollars Bijoux",
   description:
-    "Manufacture corporate DB Industrie : pin's, insignes, boutons de manchette, porte-clés gravés, médailles et coffrets protocolaires. Demandez un échantillon physique ou un devis.",
+    "Pin's, porte-clés, médailles et coffrets en acier inoxydable fabriqués par DB INDUSTRY au Cameroun. Demandez un échantillon ou un devis.",
   alternates: {
     canonical: "/corporate",
   },
@@ -53,7 +53,7 @@ export default async function CorporatePage({ searchParams }: CorporatePageProps
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Accueil", path: "/" },
-          { name: "Espace Corporate", path: "/corporate" },
+          { name: "Entreprises", path: "/corporate" },
         ])}
       />
 
@@ -61,7 +61,7 @@ export default async function CorporatePage({ searchParams }: CorporatePageProps
       <section className="bg-[#1d1d1f] text-white py-14 sm:py-16 border-b border-neutral-800 relative overflow-hidden">
         <Image
           src="/images/coporate.png"
-          alt="Manufacture corporate DB Industrie"
+          alt="Cadeaux d'entreprise fabriqués par DB INDUSTRY"
           fill
           priority
           sizes="100vw"
@@ -74,43 +74,42 @@ export default async function CorporatePage({ searchParams }: CorporatePageProps
               Accueil
             </Link>
             <span>/</span>
-            <span className="text-neutral-200">Espace Corporate</span>
+            <span className="text-neutral-200">Entreprises</span>
           </nav>
 
           <p className="text-[11px] tracking-[0.25em] font-semibold text-[#c59a3f] uppercase mb-2">
-            DB INDUSTRIE • ENTREPRISES, INSTITUTIONS &amp; PROMOTIONS
+            Entreprises, institutions et promotions
           </p>
           <h1 className="font-serif-title text-3xl sm:text-4xl lg:text-5xl font-bold text-white max-w-3xl leading-tight">
-            Manufacture Corporate &amp; Prototypage sur Échantillon
+            Vos cadeaux d&rsquo;entreprise, à votre logo
           </h1>
           <p className="text-sm sm:text-base text-neutral-300 mt-4 max-w-2xl leading-relaxed">
-            Insignes institutionnels, cadeaux protocolaires et pièces de promotion usinés sur acier
-            316L inaltérable. Validez un échantillon physique avant toute mise en production.
+            Pin&rsquo;s, porte-clés, médailles et coffrets en acier inoxydable. Vous tenez un
+            échantillon en main avant de lancer la série. Fabriqué par DB INDUSTRY, l&rsquo;unité
+            de production de Dollars Bijoux.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
             <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
               <Layers className="w-5 h-5 text-[#c59a3f] mb-3" strokeWidth={1.5} />
-              <h2 className="text-sm font-semibold text-white">1. Échantillon &amp; Validation</h2>
+              <h2 className="text-sm font-semibold text-white">Vous validez un échantillon.</h2>
               <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                Recevez un échantillon d&apos;atelier ou un prototype gravé à votre blason pour
-                valider la matière et le rendu.
+                Vous jugez la matière, la taille et le rendu de votre logo.
               </p>
             </div>
             <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
               <Sparkles className="w-5 h-5 text-[#c59a3f] mb-3" strokeWidth={1.5} />
-              <h2 className="text-sm font-semibold text-white">2. Gravure Micrométrique</h2>
+              <h2 className="text-sm font-semibold text-white">Nous personnalisons.</h2>
               <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                Marquage laser haute précision, découpe sur mesure et personnalisation nominative
-                pièce par pièce.
+                Découpe et gravure au laser, avec le nom de chaque personne si vous le souhaitez.
               </p>
             </div>
             <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
               <ShieldCheck className="w-5 h-5 text-[#c59a3f] mb-3" strokeWidth={1.5} />
-              <h2 className="text-sm font-semibold text-white">3. Production &amp; Livraison</h2>
+              <h2 className="text-sm font-semibold text-white">Nous produisons et livrons.</h2>
               <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                Fabrication en série contrôlée en atelier et livraison en écrins individuels dans
-                toute la sous-région.
+                Votre série est produite par DB INDUSTRY, à Douala. Chaque pièce est contrôlée
+                avant de partir.
               </p>
             </div>
           </div>
@@ -125,18 +124,19 @@ export default async function CorporatePage({ searchParams }: CorporatePageProps
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1">
-              GAMMES MANUFACTURÉES
+              ENTREPRISES &amp; INSTITUTIONS
             </p>
             <h2 className="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">
-              Nos créations pour organisations
+              Que voulez-vous faire fabriquer ?
             </h2>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
             {corporateCategories.map((corp) => (
-              <div
+              <Link
                 key={corp.id}
-                className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col"
+                href={`/corporate/${corp.slug}`}
+                className="group bg-white border border-gray-200 hover:border-black rounded-xl p-4 flex flex-col transition shadow-xs"
               >
                 <div className="bg-gray-50 rounded-lg aspect-square p-2 mb-3 overflow-hidden">
                   <Image
@@ -144,17 +144,22 @@ export default async function CorporatePage({ searchParams }: CorporatePageProps
                     alt={corp.name}
                     width={240}
                     height={240}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <h3 className="text-sm font-bold text-gray-900">{corp.name}</h3>
+                <h3 className="text-sm font-bold text-gray-900 group-hover:text-[#b58b38] transition-colors">
+                  {corp.name}
+                </h3>
                 <p className="text-xs text-gray-600 mt-1 flex-grow leading-relaxed">
                   {corp.description}
                 </p>
-                <p className="text-[11px] font-semibold text-[#b58b38] mt-3 pt-2 border-t border-gray-100">
-                  Série conseillée : dès {corp.minQty} pcs
-                </p>
-              </div>
+                <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#b58b38]">
+                    dès {corp.minQty} pièces
+                  </span>
+                  <span className="text-[11px] font-semibold text-gray-900">Exemples →</span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>

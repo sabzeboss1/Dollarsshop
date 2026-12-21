@@ -1,9 +1,9 @@
 import { getSiteUrl } from "./utils";
 
 export const SITE_NAME = "Dollars Bijoux - DB Industrie";
-export const SITE_TAGLINE = "Haute Joaillerie, Acier 316L & Manufacture Corporate";
+export const SITE_TAGLINE = "bijoux personnalisés au Cameroun";
 export const SITE_DESCRIPTION =
-  "Joaillerie contemporaine en acier 316L, orfèvrerie personnalisée, bijoux par corps de métier et manufacture corporate DB Industrie. Commande directe, paiement Mobile Money et livraison rapide.";
+  "Chaînes prénom, gourmettes, bagues, alliances et cadeaux d'entreprise personnalisés. Commandez en ligne ou sur WhatsApp, à Yaoundé et Douala.";
 
 export interface ProductJsonLdInput {
   name: string;
@@ -39,16 +39,16 @@ export function buildOrganizationJsonLd(opts?: {
     logo: `${baseUrl}/images/logo.png`,
     image: `${baseUrl}/images/logo.png`,
     description: SITE_DESCRIPTION,
-    telephone: opts?.phone || "+237 694 577 671",
-    email: opts?.email || "contact@dollarsbijoux.com",
+    telephone: opts?.phone || "+237 694 57 76 71",
+    email: opts?.email || "direction@dollarsbijoux.com",
     priceRange: "XAF",
     currenciesAccepted: "XAF",
     paymentAccepted: "Orange Money, MTN Mobile Money, Cash, Virement bancaire",
     openingHours: ["Mo-Fr 09:00-17:00", "Sa 09:00-16:00"],
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Akwa, carrefour équipement (Prêt à porter BELLE ET RONDE), 3ème étage",
-      addressLocality: opts?.city || "Douala",
+      streetAddress: "Carrefour Intendance, avenue Kennedy, montée Camer-co, immeuble Double-T Créative",
+      addressLocality: opts?.city || "Yaoundé",
       addressCountry: "CM",
     },
   };

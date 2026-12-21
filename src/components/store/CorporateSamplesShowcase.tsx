@@ -19,7 +19,17 @@ export interface PublicCorporateSample {
   isDeductible: boolean;
 }
 
-export function CorporateSamplesShowcase({ samples }: { samples: PublicCorporateSample[] }) {
+export function CorporateSamplesShowcase({
+  samples,
+  heading = "Commandez & payez un échantillon déjà réalisé",
+  subheading = "Testez la qualité de l'acier 316L et de nos gravures avant de lancer votre série. Le montant de l'échantillon est déduit de votre commande finale.",
+  eyebrow = "NOS RÉALISATIONS & ÉCHANTILLONS PAYANTS",
+}: {
+  samples: PublicCorporateSample[];
+  heading?: string;
+  subheading?: string;
+  eyebrow?: string;
+}) {
   const router = useRouter();
   const [activeSample, setActiveSample] = useState<PublicCorporateSample | null>(null);
   const [companyName, setCompanyName] = useState("");
@@ -96,14 +106,12 @@ export function CorporateSamplesShowcase({ samples }: { samples: PublicCorporate
           <div>
             <p className="text-[11px] tracking-[0.2em] font-bold text-[#b58b38] uppercase mb-1 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" />
-              <span>NOS RÉALISATIONS &amp; KITS ÉCHANTILLONS</span>
+              <span>{eyebrow}</span>
             </p>
             <h2 className="font-serif-title text-2xl sm:text-3xl font-bold text-gray-900">
-              Commandez &amp; payez un échantillon déjà réalisé
+              {heading}
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl">
-              Testez la qualité de l&apos;acier 316L et de nos gravures avant de lancer votre série. Le montant de l&apos;échantillon est déduit de votre commande finale.
-            </p>
+            <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl">{subheading}</p>
           </div>
         </div>
 
@@ -134,30 +142,40 @@ export function CorporateSamplesShowcase({ samples }: { samples: PublicCorporate
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-gray-200 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] uppercase font-semibold text-gray-500">
-                    Prix échantillon
-                  </p>
-                  <p className="text-base font-bold text-[#b58b38]">
-                    {formatXaf(s.samplePriceXaf)}
-                  </p>
-                  {s.isDeductible && (
-                    <p className="text-[10px] text-emerald-700 font-medium">
-                      100% déduit sur commande série
+              <div className="mt-4 pt-3 border-t border-gray-200 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] uppercase font-semibold text-gray-500">
+                      Échantillon payant
                     </p>
+                    <p className="text-base font-bold text-[#b58b38]">
+                      {formatXaf(s.samplePriceXaf)}
+                    </p>
+                  </div>
+                  {s.isDeductible && (
+                    <span className="text-[10px] bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold px-2 py-1 rounded">
+                      100 % déduit sur série
+                    </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveSample(s);
-                    setError(null);
-                  }}
-                  className="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer shrink-0"
-                >
-                  Commander &amp; Payer
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSample(s);
+                      setError(null);
+                    }}
+                    className="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-3 py-2.5 rounded-lg transition cursor-pointer text-center"
+                  >
+                    Commander &amp; Payer
+                  </button>
+                  <a
+                    href="#devis"
+                    className="border border-gray-300 hover:border-black bg-white text-gray-900 text-xs font-semibold px-3 py-2.5 rounded-lg transition text-center"
+                  >
+                    Demander un devis
+                  </a>
+                </div>
               </div>
             </article>
           ))}

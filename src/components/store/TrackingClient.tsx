@@ -105,11 +105,16 @@ const PROFESSION_STEPS = [
 ];
 
 const ORDER_STEPS = [
-  { key: "NOUVEAU", label: "Reçue" },
-  { key: "CONFIRME", label: "Confirmée" },
-  { key: "EN_PREPARATION", label: "Atelier & Gravure" },
-  { key: "EN_LIVRAISON", label: "En livraison" },
-  { key: "LIVRE", label: "Livrée" },
+  { key: "NOUVEAU", label: "Reçue", message: "Nous avons bien reçu votre commande." },
+  { key: "CONFIRME", label: "Validée", message: "Le dessin et le texte sont validés." },
+  { key: "EN_PREPARATION", label: "En fabrication", message: "Votre bijou prend forme." },
+  { key: "PRET", label: "Prête", message: "Votre bijou est prêt." },
+  { key: "EN_LIVRAISON", label: "En route", message: "Votre bijou est en chemin." },
+  {
+    key: "LIVRE",
+    label: "Remise",
+    message: "Votre bijou est entre vos mains. Montrez-le-nous en photo !",
+  },
 ];
 
 const QUOTE_STEPS = [
@@ -298,23 +303,31 @@ export function TrackingClient({ initialRef = "" }: { initialRef?: string }) {
           </div>
 
           {/* Stepper */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {ORDER_STEPS.map((st, idx) => {
               const currentIdx = ORDER_STEPS.findIndex((s) => s.key === result.status);
               const done = currentIdx >= idx;
+              const isCurrent = currentIdx === idx;
               return (
                 <div
                   key={st.key}
                   className={`p-3 rounded-xl border text-xs ${
-                    done
+                    isCurrent
+                      ? "bg-[#fcf6e8] border-[#b58b38] text-gray-900 font-semibold"
+                      : done
                       ? "bg-[#faf8f5] border-[#c59a3f] text-gray-900 font-semibold"
                       : "bg-white border-gray-200 text-gray-400"
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
-                    {done && <Check className="w-3.5 h-3.5 text-[#b58b38]" />}
+                    {done && <Check className="w-3.5 h-3.5 text-[#b58b38] shrink-0" />}
                     <span>{st.label}</span>
                   </div>
+                  {isCurrent && (
+                    <p className="text-[11px] font-normal text-gray-600 mt-1.5 leading-snug">
+                      {st.message}
+                    </p>
+                  )}
                 </div>
               );
             })}
