@@ -1,24 +1,9 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/utils";
 import { getStoreConfig } from "@/lib/settings";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-playfair",
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStoreConfig();
@@ -54,11 +39,15 @@ export default async function RootLayout({
   const config = await getStoreConfig();
 
   return (
-    <html
-      lang="fr"
-      suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} scroll-smooth`}
-    >
+    <html lang="fr" suppressHydrationWarning className="scroll-smooth">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body
         suppressHydrationWarning
         className="bg-white text-gray-900 min-h-screen flex flex-col antialiased selection:bg-[#c59a3f] selection:text-white"
