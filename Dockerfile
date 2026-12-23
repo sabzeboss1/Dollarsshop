@@ -54,12 +54,14 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Copy Prisma schema, scripts & generated client (and CLI for optional startup db push)
+# Copy Prisma schema, scripts & generated runtime client
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/client ./node_modules/@prisma/client
+
+# Install Prisma CLI & tsx globally with all their dependencies (for db push & seed)
+RUN npm install -g prisma@6.19.3 tsx@4.19.4 && npm cache clean --force
 
 # Copy entrypoint script and ensure Unix LF line endings
 COPY --chown=nextjs:nodejs docker-entrypoint.sh ./docker-entrypoint.sh
