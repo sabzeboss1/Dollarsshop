@@ -14,6 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${config.brandName || SITE_NAME}`,
     },
     description: SITE_DESCRIPTION,
+    icons: {
+      icon: "/icon.svg",
+      shortcut: "/icon.svg",
+      apple: "/images/logo.png",
+    },
     openGraph: {
       type: "website",
       locale: "fr_FR",
