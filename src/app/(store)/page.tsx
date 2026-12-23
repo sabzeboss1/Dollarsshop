@@ -11,7 +11,7 @@ import { EditorialHighlightsCarousel } from "@/components/store/EditorialHighlig
 import { JsonLd } from "@/components/store/JsonLd";
 import { buildOrganizationJsonLd, SITE_DESCRIPTION } from "@/lib/seo";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {

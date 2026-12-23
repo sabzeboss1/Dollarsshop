@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/store/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { getStoreConfig } from "@/lib/settings";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Entreprises — Vos cadeaux d'entreprise, à votre logo | Dollars Bijoux",

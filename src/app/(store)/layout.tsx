@@ -9,6 +9,8 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { prisma } from "@/lib/prisma";
 import { buildWhatsAppLink } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   let logoUrl = "/images/logo.png";
   let whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "237694577671";

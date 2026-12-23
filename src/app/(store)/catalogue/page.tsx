@@ -9,7 +9,7 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { getStoreConfig } from "@/lib/settings";
 import { resolveProductionDays } from "@/server/modules/delivery/delivery.service";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Catalogue Bijoux en Acier 316L & Or 18K",

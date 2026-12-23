@@ -5,7 +5,7 @@ import { buildWhatsAppLink } from "@/lib/utils";
 import { getStoreConfig } from "@/lib/settings";
 import { ContactFormClient } from "@/components/store/ContactFormClient";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact — Parlons de votre bijou | Dollars Bijoux",
